@@ -1,14 +1,8 @@
 {
   "name": "react-semantic-layout",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Semantic layout in React. Inspired by Flutter.",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
     "./web": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
@@ -16,24 +10,16 @@
     "./native": {
       "types": "./dist/native/index.d.ts",
       "default": "./dist/native/index.js"
-    },
-    "./dist": "./dist/index.js",
-    "./dist/components/*.js": "./dist/components/*.js",
-    "./dist/components/*.d.ts": "./dist/components/*.d.ts",
-    "./dist/components/*": "./dist/components/*/index.js",
-    "./dist/*.js": "./dist/*.js",
-    "./dist/*.d.ts": "./dist/*.d.ts",
-    "./dist/*": "./dist/*.js",
-    "./src/*.ts": "./src/*.ts",
-    "./src/components/*.tsx": "./src/components/*.tsx",
-    "./src/components/*": "./src/components/*/index.tsx",
-    "./src/*": "./src/*.ts",
-    "./package.json": "./package.json"
+    }
   },
   "typesVersions": {
     "*": {
-      "web": ["dist/index.d.ts"],
-      "native": ["dist/native/index.d.ts"]
+      "web": [
+        "dist/index.d.ts"
+      ],
+      "native": [
+        "dist/native/index.d.ts"
+      ]
     }
   },
   "scripts": {

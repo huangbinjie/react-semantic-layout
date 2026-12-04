@@ -49,11 +49,9 @@ test('overlaps ordinary Stack children and sizes to the largest measured layer',
   expect(StyleSheet.flatten(pin.props.style)).toMatchObject({ position: 'absolute', right: 0 });
 });
 
-test('offers the same Web components through explicit and legacy imports', () => {
+test('exposes only the explicit Web and Native package entries', () => {
   const web = require('react-semantic-layout/web');
-  expect(require('react-semantic-layout')).toBe(web);
-  expect(require('react-semantic-layout/dist')).toBe(web);
-  expect(require('react-semantic-layout/dist/components/Row').default).toBe(web.Row);
-  expect(require('react-semantic-layout/dist/components/Row/index.js').default).toBe(web.Row);
-  expect(require('react-semantic-layout/dist/style').DirectionContext).toBe(web.DirectionContext);
+  expect(typeof web.Wrap).toBe('function');
+  expect(() => require.resolve('react-semantic-layout')).toThrow();
+  expect(() => require.resolve('react-semantic-layout/dist/components/Row/index.js')).toThrow();
 });

@@ -106,21 +106,9 @@ Web 从 `react-semantic-layout/web` 导入 `Wrap`。
   </Container>
 </Playground>
 
-### 旧版 Web 调用
-
-传入 `direction`、`alignment`、`runAlignment`、`spacing` 或 `runSpacing` 中的任意一项即可启用新版语义。单独传 `crossAxisAlignment` 的旧调用仍用它排列整组行。迁移时把旧的 `crossAxisAlignment` 改为 `runAlignment`，把 `mainAxisAlignment`、`mainAxisGap` 和 `crossAxisGap` 分别改为 `alignment`、`spacing` 和 `runSpacing`。
-
-```tsx
-// 旧写法
-<Wrap mainAxisAlignment="center" crossAxisAlignment="between" mainAxisGap={8} crossAxisGap={12} />
-
-// 新写法，保留相同的行间排列
-<Wrap direction="row" alignment="center" runAlignment="between" spacing={8} runSpacing={12} />
-```
-
 ### React Native
 
-Native `Wrap` 使用相同的新版方向和对齐属性，`spacing` 和 `runSpacing` 接受数字，`style` 接受 React Native 的 View 样式。下面的示例在高度 `120` 的范围内把第三个子项排到第二列。
+Native `Wrap` 使用相同的方向和对齐属性，`spacing` 和 `runSpacing` 接受数字，`style` 接受 React Native 的 View 样式。下面的示例在高度 `120` 的范围内把第三个子项排到第二列。
 
 ```tsx
 import { Text, View } from 'react-native'

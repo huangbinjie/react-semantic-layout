@@ -6,7 +6,7 @@
 
 ## 使用
 
-Web 从 `react-semantic-layout/web` 导入。原有的根入口 `react-semantic-layout` 和 Web 深层导入仍然兼容。`Wrap` 用 `direction` 指定流动方向，用 `spacing` 和 `runSpacing` 分别设置子项之间和行列之间的间距。
+Web 从 `react-semantic-layout/web` 导入。`Wrap` 用 `direction` 指定流动方向，用 `spacing` 和 `runSpacing` 分别设置子项之间和行列之间的间距。
 
 ```tsx
 import { Wrap } from 'react-semantic-layout/web'
@@ -31,7 +31,7 @@ import { Container, Wrap } from 'react-semantic-layout/native'
 </Container>
 ```
 
-横向 `Wrap` 需要有限宽度，纵向 `Wrap` 需要有限高度。可以通过父容器提供尺寸，也可以用 `Wrap` 的 `style` 设置。对齐方式、横纵轴示例和旧 Web 属性迁移见 [Wrap 文档](https://huangbinjie.github.io/react-semantic-layout/src-components-wrap-wrap/)。
+横向 `Wrap` 需要有限宽度，纵向 `Wrap` 需要有限高度。可以通过父容器提供尺寸，也可以用 `Wrap` 的 `style` 设置。对齐方式和横纵轴示例见 [Wrap 文档](https://huangbinjie.github.io/react-semantic-layout/src-components-wrap-wrap/)。
 
 React Native `Stack` 会让普通子项相互重叠。可以混用 `Positioned`，把浮层锚定在堆叠区域的边缘。有关自动尺寸及 `fit` 的说明见 [Stack 文档](https://huangbinjie.github.io/react-semantic-layout/src-components-stack-stack/)。
 

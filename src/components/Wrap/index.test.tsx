@@ -3,8 +3,6 @@ import renderer from 'react-test-renderer'
 import { getStyles } from 'typestyle'
 
 import Wrap from '.'
-import Column from '../Column'
-import Container from '../Container'
 
 function renderWrap(element: React.ReactElement) {
   const root = renderer.create(element).root.findByType('div')
@@ -13,35 +11,11 @@ function renderWrap(element: React.ReactElement) {
 }
 
 describe('Wrap', () => {
-  test('keeps whole-row cross-axis alignment for legacy calls', () => {
-    const { rule } = renderWrap(
-      <Wrap mainAxisAlignment="center" crossAxisAlignment="end" mainAxisGap="1rem" crossAxisGap={5} />
-    )
-    expect(rule).toContain('justify-content:center')
-    expect(rule).toContain('align-content:flex-end')
-    expect(rule).toContain('gap:5px 1rem')
-    expect(rule).not.toContain('align-items:')
-  })
-
-  test('keeps the legacy meaning when only crossAxisAlignment is set', () => {
-    const { rule } = renderWrap(<Wrap crossAxisAlignment="between" />)
-    expect(rule).toContain('align-content:space-between')
-    expect(rule).not.toContain('align-items:')
-  })
-
-  test('preserves the parent layout direction for existing Wrap children', () => {
-    const tree = renderer.create(
-      <Column>
-        <Wrap>
-          <Container alignment="center" width="32px" />
-        </Wrap>
-      </Column>
-    )
-    const child = tree.root.findByProps({ 'debug-label': 'Container' })
-    const rule = getStyles().split('}').find(rule => rule.startsWith(`.${child.props.className}{`))
-
-    expect(rule).toContain('flex-grow:1')
-    expect(rule).toContain('align-self:auto')
+  test('applies item alignment to the default horizontal Wrap', () => {
+    const { rule } = renderWrap(<Wrap crossAxisAlignment="end" />)
+    expect(rule).toContain('flex-direction:row')
+    expect(rule).toContain('align-content:flex-start')
+    expect(rule).toContain('align-items:flex-end')
   })
 
   test('lays out items and runs independently in a horizontal Wrap', () => {
