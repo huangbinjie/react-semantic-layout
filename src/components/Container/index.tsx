@@ -73,13 +73,13 @@ export default forwardRef<HTMLDivElement, ContainerProps>(function Container({
   const classname = jss({
     // React Native measures layout dimensions against the border box.
     boxSizing: 'border-box',
+    display: 'flex',
+    flexDirection: 'column',
     width,
     height,
     ...constraints,
     alignSelf: selfAlignment === 'auto' ? 'auto' : decodeAlignment(selfAlignment),
     ...(alignment && {
-      display: 'flex' as const,
-      flexDirection: 'column' as const,
       alignItems: decodeAlignment(alignment),
       justifyContent: decodeAlignment(alignment),
     }),

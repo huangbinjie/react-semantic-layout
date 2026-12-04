@@ -5,6 +5,19 @@ import { getStyles } from 'typestyle'
 import Container from '.'
 
 describe('Container', () => {
+  test('provides a flex column for nested Container sizing and self alignment by default', () => {
+    const outer = renderer.create(
+      <Container width={200} height={120}>
+        <Container width={100} height={40} selfAlignment="center" />
+        <Container size="max">Content</Container>
+      </Container>
+    ).root.findAllByType('div')[0]
+    const rule = getStyles().split('}').find(css => css.startsWith(`.${outer.props.className}{`))
+
+    expect(rule).toContain('display:flex')
+    expect(rule).toContain('flex-direction:column')
+  })
+
   test('separates content alignment, self alignment, and the box dimensions', () => {
     const root = renderer.create(
       <Container
