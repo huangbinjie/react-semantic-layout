@@ -21,20 +21,22 @@ Web 从 `react-semantic-layout/web` 导入 `Wrap`。
 `direction="row"` 时，子项在有限宽度内横向排列，空间不足会换到下一行。`direction="column"` 时，子项在有限高度内纵向排列，空间不足会换到下一列。
 
 <Playground>
-  <Wrap direction="row" spacing={10} runSpacing={5}>
-    <Container width="100px" height="50px" color="#ececec">
-      <Center>Item 1</Center>
-    </Container>
-    <Container width="100px" height="50px" color="coral">
-      <Center>Item 2</Center>
-    </Container>
-    <Container width="100px" height="50px" color="blue">
-      <Center style={{ color: '#fff' }}>Item 3</Center>
-    </Container>
-    <Container width="100px" height="50px" color="green">
-      <Center style={{ color: '#fff' }}>Item 4</Center>
-    </Container>
-  </Wrap>
+  <Container width="220px" constraints={{ maxWidth: '100%' }}>
+    <Wrap direction="row" spacing={10} runSpacing={5}>
+      <Container width="100px" height="50px" color="#ececec">
+        <Center>Item 1</Center>
+      </Container>
+      <Container width="100px" height="50px" color="coral">
+        <Center>Item 2</Center>
+      </Container>
+      <Container width="100px" height="50px" color="blue" style={{ color: '#fff' }}>
+        <Center>Item 3</Center>
+      </Container>
+      <Container width="100px" height="50px" color="green" style={{ color: '#fff' }}>
+        <Center>Item 4</Center>
+      </Container>
+    </Wrap>
+  </Container>
 </Playground>
 
 <Playground>
@@ -66,11 +68,11 @@ Web 从 `react-semantic-layout/web` 导入 `Wrap`。
       <Container width="100px" height="50px" color="coral">
         <Center>Item 2</Center>
       </Container>
-      <Container width="100px" height="50px" color="blue">
-        <Center style={{ color: '#fff' }}>Item 3</Center>
+      <Container width="100px" height="50px" color="blue" style={{ color: '#fff' }}>
+        <Center>Item 3</Center>
       </Container>
-      <Container width="100px" height="50px" color="green">
-        <Center style={{ color: '#fff' }}>Item 4</Center>
+      <Container width="100px" height="50px" color="green" style={{ color: '#fff' }}>
+        <Center>Item 4</Center>
       </Container>
       <Container width="100px" height="50px" color="orange">
         <Center>Item 5</Center>
@@ -96,11 +98,11 @@ Web 从 `react-semantic-layout/web` 导入 `Wrap`。
       <Container width="80px" height="40px" color="coral">
         <Center>1</Center>
       </Container>
-      <Container width="80px" height="40px" color="blue">
-        <Center style={{ color: '#fff' }}>2</Center>
+      <Container width="80px" height="40px" color="blue" style={{ color: '#fff' }}>
+        <Center>2</Center>
       </Container>
-      <Container width="80px" height="40px" color="green">
-        <Center style={{ color: '#fff' }}>3</Center>
+      <Container width="80px" height="40px" color="green" style={{ color: '#fff' }}>
+        <Center>3</Center>
       </Container>
     </Wrap>
   </Container>
@@ -108,17 +110,19 @@ Web 从 `react-semantic-layout/web` 导入 `Wrap`。
 
 ### React Native
 
-Native `Wrap` 使用相同的方向和对齐属性，`spacing` 和 `runSpacing` 接受数字，`style` 接受 React Native 的 View 样式。下面的示例在高度 `120` 的范围内把第三个子项排到第二列。
+Native `Wrap` 使用相同的方向和对齐属性，`spacing` 和 `runSpacing` 接受数字。下面的 `Container` 提供 `120` 点可用高度，第三个子项会排到第二列。
 
 ```tsx
-import { Text, View } from 'react-native'
-import { Wrap } from 'react-semantic-layout/native'
+import { Text } from 'react-native'
+import { Container, Wrap } from 'react-semantic-layout/native'
 
-<Wrap direction="column" spacing={8} runSpacing={12} style={{ height: 120 }}>
-  <View style={{ width: 80, height: 50 }}><Text>Item 1</Text></View>
-  <View style={{ width: 80, height: 50 }}><Text>Item 2</Text></View>
-  <View style={{ width: 80, height: 50 }}><Text>Item 3</Text></View>
-</Wrap>
+<Container height={120}>
+  <Wrap direction="column" spacing={8} runSpacing={12}>
+    <Container width={80} height={50}><Text>Item 1</Text></Container>
+    <Container width={80} height={50}><Text>Item 2</Text></Container>
+    <Container width={80} height={50}><Text>Item 3</Text></Container>
+  </Wrap>
+</Container>
 ```
 
 ## Props

@@ -23,12 +23,14 @@ import Expanded from './'
       <Container width="100px" height="100px" color="#ececec">
         <Center>居中</Center>
       </Container>
-      <Expanded style={{background: "coral"}}>
-        <Center>
-          <Container width="100px" height="100px" color="blue">
-            <Center style={{color: "#fff"}}>居中</Center>
-          </Container>
-        </Center>
+      <Expanded>
+        <Container height="100px" color="coral">
+          <Center>
+            <Container width="100px" height="100px" color="blue" style={{ color: '#fff' }}>
+              <Center>居中</Center>
+            </Container>
+          </Center>
+        </Container>
       </Expanded>
     </Row>
   </Container>
@@ -39,12 +41,12 @@ import Expanded from './'
 <Playground>
   <Container width="100%">
     <Row>
-      <Expanded style={{background: "coral"}}>
-        <Center>左边</Center>
+      <Expanded>
+        <Container color="coral"><Center>左边</Center></Container>
       </Expanded>
       <Container width="20px" color="red">间距</Container>
-      <Expanded style={{background: "coral"}}>
-        <Center>右边</Center>
+      <Expanded>
+        <Container color="coral"><Center>右边</Center></Container>
       </Expanded>
     </Row>
   </Container>

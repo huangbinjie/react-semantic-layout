@@ -11,6 +11,8 @@ route: /
 
 安装 `react-semantic-layout` 后，从对应的平台入口导入组件。
 
+用 `Container` 设置宽高、内外边距和滚动范围。用 `Row`、`Wrap` 和 `Grid` 等组件表达子项的排列方式。
+
 ### Web
 
 ```tsx
@@ -26,12 +28,14 @@ import { Wrap } from 'react-semantic-layout/web'
 
 ```tsx
 import { Text } from 'react-native'
-import { Wrap } from 'react-semantic-layout/native'
+import { Container, Wrap } from 'react-semantic-layout/native'
 
-<Wrap direction="column" spacing={8} runSpacing={12} style={{ height: 120 }}>
-  <Text>News</Text>
-  <Text>Events</Text>
-</Wrap>
+<Container height={120}>
+  <Wrap direction="column" spacing={8} runSpacing={12}>
+    <Text>News</Text>
+    <Text>Events</Text>
+  </Wrap>
+</Container>
 ```
 
 Native 入口面向 React Native 0.88，随包发布编译后的 JavaScript 和 TypeScript 类型声明。

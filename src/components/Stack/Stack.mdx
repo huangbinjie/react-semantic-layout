@@ -40,12 +40,12 @@ import Positioned from '../Positioned'
 从 `react-semantic-layout/native` 导入 `Stack` 和 `Positioned`。普通子项从同一个左上角开始重叠，尺寸由普通子项中最大的宽度和高度决定。默认按子项顺序绘制，后面的子项叠在前面。混用 `Positioned` 时，`top`、`right`、`bottom` 和 `left` 相对于 `Stack` 定位，绝对定位的子项不参与尺寸计算。
 
 ```tsx
-import { Text, View } from 'react-native'
-import { Positioned, Stack } from 'react-semantic-layout/native'
+import { Text } from 'react-native'
+import { Container, Positioned, Stack } from 'react-semantic-layout/native'
 
 <Stack>
-  <View style={{ width: 120, height: 80, backgroundColor: 'coral' }} />
-  <View style={{ width: 48, height: 48, backgroundColor: 'skyblue' }} />
+  <Container width={120} height={80} color="coral" />
+  <Container width={48} height={48} color="skyblue" />
   <Positioned bottom={8} right={8}>
     <Text>Badge</Text>
   </Positioned>
@@ -55,16 +55,18 @@ import { Positioned, Stack } from 'react-semantic-layout/native'
 子项全部为 `Positioned` 时，`Stack` 默认用 `flex: 1` 填充父容器的可用空间。`fit="stack"` 可强制使用填充模式，`fit="passthrough"` 可强制使用内容尺寸。以下示例用四个边距把 `Positioned` 铺满堆叠区域。
 
 ```tsx
-import { Text, View } from 'react-native'
-import { Positioned, Stack } from 'react-semantic-layout/native'
+import { Text } from 'react-native'
+import { Container, Positioned, Stack } from 'react-semantic-layout/native'
 
-<View style={{ width: 120, height: 80 }}>
+<Container width={120} height={80}>
   <Stack>
-    <Positioned top={0} right={0} bottom={0} left={0} style={{ backgroundColor: 'skyblue' }}>
-      <Text>Full area</Text>
+    <Positioned top={0} right={0} bottom={0} left={0}>
+      <Container width="100%" height="100%" color="skyblue">
+        <Text>Full area</Text>
+      </Container>
     </Positioned>
   </Stack>
-</View>
+</Container>
 ```
 
 ## Props

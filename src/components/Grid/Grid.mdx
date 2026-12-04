@@ -5,6 +5,8 @@ description: 按主轴自动扩展的等尺寸网格
 ---
 
 import { Playground, Props } from 'docz'
+import Center from '../Center'
+import Container from '../Container'
 import Grid from '../Grid'
 
 ## Grid
@@ -12,7 +14,7 @@ import Grid from '../Grid'
 从 `react-semantic-layout/web` 导入 `Grid`。格子按 Flutter 固定交叉轴数量的规则排列。交叉轴上的格子数由 `crossAxisCount` 指定，更多子项会继续沿主轴排列。
 
 - `direction="column"` 默认沿竖直主轴排列。先填满一行，`crossAxisCount` 指定列数。
-- `direction="row"` 沿水平主轴排列。先填满一列，`crossAxisCount` 指定行数。给 Grid 设置有限高度来确定行高。
+- `direction="row"` 沿水平主轴排列。先填满一列，`crossAxisCount` 指定行数。由外层 `Container` 提供有限高度来确定行高。
 - `mainAxisSpacing` 设置行间距（纵向）或列间距（横向）。`crossAxisSpacing` 设置同一行或列内的格子间距。
 
 ### 纵向排列
@@ -20,42 +22,37 @@ import Grid from '../Grid'
 `childAspectRatio` 表示「格子的交叉轴尺寸 ÷ 主轴尺寸」，默认值为 `1`。下面的格子宽是高的两倍。长词会在格子内折行，第五个子项继续排到第三行。
 
 <Playground>
-  <Grid
-    crossAxisCount={2}
-    crossAxisSpacing={12}
-    mainAxisSpacing={8}
-    childAspectRatio={2}
-    style={{ width: 260, maxWidth: '100%' }}
-  >
-    {['VeryLongLabelWithoutAnySpaces', '2', '3', '4', '5'].map(label => (
-      <div key={label} style={{ height: '100%', boxSizing: 'border-box', padding: 8, background: '#e2e8f0' }}>
-        {label}
-      </div>
-    ))}
-  </Grid>
+  <Container width="260px" constraints={{ maxWidth: '100%' }}>
+    <Grid crossAxisCount={2} crossAxisSpacing={12} mainAxisSpacing={8} childAspectRatio={2}>
+      {['VeryLongLabelWithoutAnySpaces', '2', '3', '4', '5'].map(label => (
+        <Container key={label} height="100%" padding="8px" color="#e2e8f0" style={{ boxSizing: 'border-box' }}>
+          {label}
+        </Container>
+      ))}
+    </Grid>
+  </Container>
 </Playground>
 
 ### 横向排列
 
-`mainAxisExtent` 用像素固定每个格子在主轴上的尺寸，优先于 `childAspectRatio`。这里每列宽 `84px`，两个子项填满一列后继续排到右侧。父容器提供横向滚动。
+`mainAxisExtent` 用像素固定每个格子在主轴上的尺寸，优先于 `childAspectRatio`。这里每列宽 `84px`，两个子项填满一列后继续排到右侧。外层 `Container` 通过 `alignment="start"` 启用 Flex 布局，让 Grid 撑满容器的高度，并提供横向滚动。
 
 <Playground>
-  <div style={{ width: 240, maxWidth: '100%', overflowX: 'auto' }}>
+  <Container width="240px" height="104px" constraints={{ maxWidth: '100%' }} overflow="auto" alignment="start">
     <Grid
       direction="row"
       crossAxisCount={2}
       crossAxisSpacing={8}
       mainAxisSpacing={8}
       mainAxisExtent={84}
-      style={{ height: 104 }}
     >
       {['1', '2', '3', '4', '5'].map(label => (
-        <div key={label} style={{ height: '100%', display: 'grid', placeItems: 'center', background: '#dcfce7' }}>
-          {label}
-        </div>
+        <Container key={label} height="100%" color="#dcfce7">
+          <Center>{label}</Center>
+        </Container>
       ))}
     </Grid>
-  </div>
+  </Container>
 </Playground>
 
 每个直接子项占一格。超出单格边界的内容在格内裁切，后续格子仍会继续排列。间距可传像素数字或 `1rem` 等 CSS 长度。
