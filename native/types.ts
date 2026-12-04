@@ -4,7 +4,7 @@
  * @description 布局类型定义
  */
 import React from 'react';
-import { StyleProp, type ViewProps, ViewStyle } from 'react-native';
+import { StyleProp, StyleSheet, type ViewProps, ViewStyle } from 'react-native';
 
 /**
  * 对齐方式
@@ -25,6 +25,15 @@ export type Direction = 'row' | 'column';
  * 方向 Context - 用于子组件获取当前布局方向
  */
 export const DirectionContext = React.createContext<Direction>('row');
+
+export function resolveLayoutDirection(
+  style: StyleProp<ViewStyle>,
+  fallback: Direction = 'column',
+): Direction {
+  const direction = StyleSheet.flatten(style)?.flexDirection;
+  if (direction === undefined) return fallback;
+  return direction.startsWith('row') ? 'row' : 'column';
+}
 
 /**
  * 布局属性基础接口

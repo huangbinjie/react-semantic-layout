@@ -1,7 +1,7 @@
 import React from 'react'
 import { style as jss } from 'typestyle'
 import classnames from 'classnames'
-import { Direction } from '../../style'
+import { Direction, DirectionContext } from '../../style'
 
 export type GridProps = React.HTMLAttributes<HTMLDivElement> & {
   /** 主轴方向。纵向 Grid 先填满一行，横向 Grid 先填满一列。 */
@@ -63,7 +63,9 @@ export default function Grid({
   return (
     <div debug-label="Grid" className={classnames(gridClass, className)} {...restProps}>
       {React.Children.map(children, child => child == null ? null : (
-        <div className={cellClass}>{child}</div>
+        <div className={cellClass}>
+          <DirectionContext.Provider value="column">{child}</DirectionContext.Provider>
+        </div>
       ))}
     </div>
   )

@@ -1,6 +1,8 @@
 import React, { forwardRef, PropsWithChildren } from 'react'
 import { style as jss } from 'typestyle'
 import classnames from 'classnames'
+import { DirectionContext } from '../../style'
+import { resolveLayoutDirection } from '../../layoutDirection'
 
 export type PositionedProps = {
   className?: string
@@ -14,7 +16,7 @@ export type PositionedProps = {
 }
 
 export default forwardRef<HTMLDivElement, PropsWithChildren<PositionedProps>>(function Positioned(props, ref) {
-  const { className = '', children, top, right, left, bottom, zIndex, ...restProps } = props
+  const { className = '', children, top, right, left, bottom, zIndex, style, ...restProps } = props
 
   const classname = jss({
     position: 'absolute',
@@ -28,13 +30,10 @@ export default forwardRef<HTMLDivElement, PropsWithChildren<PositionedProps>>(fu
   })
 
   return (
-    <div
-      ref={ref}
-      className={classnames(classname, className)}
-      debug-label="Positioned"
-      {...restProps}
-    >
-      {children}
-    </div>
+    <DirectionContext.Provider value={resolveLayoutDirection(style)}>
+      <div ref={ref} className={classnames(classname, className)} debug-label="Positioned" style={style} {...restProps}>
+        {children}
+      </div>
+    </DirectionContext.Provider>
   )
 })

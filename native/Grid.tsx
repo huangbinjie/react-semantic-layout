@@ -16,6 +16,7 @@ import {
   reportLayoutDebugProbe,
 } from './layoutDebug';
 import type { BaseLayoutProps, Direction, LayoutRootProps } from './types';
+import { DirectionContext } from './types';
 
 export interface GridProps extends BaseLayoutProps, LayoutDebugProbeProps {
   /** 主轴方向。纵向 Grid 先填满一行，横向 Grid 先填满一列。 */
@@ -112,7 +113,7 @@ export const Grid = memo(function Grid({
               },
             ]}
           >
-            {child}
+            <DirectionContext.Provider value="column">{child}</DirectionContext.Provider>
           </View>
         );
       })}

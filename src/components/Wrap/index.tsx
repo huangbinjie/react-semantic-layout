@@ -1,6 +1,7 @@
 import React from 'react'
 import { style as jss } from 'typestyle'
 import classnames from 'classnames'
+import { resolveLayoutDirection } from '../../layoutDirection'
 import { Alignment, Direction, DirectionContext, decodeAlignment, decodeAxisSize } from '../../style'
 
 export type WrapAlignment = Exclude<Alignment, 'stretch' | 'normal'>
@@ -70,7 +71,7 @@ export default function Wrap({
   })
 
   return (
-    <DirectionContext.Provider value={direction}>
+    <DirectionContext.Provider value={resolveLayoutDirection(restProps.style, direction)}>
       <div
         debug-label="Wrap"
         className={classnames(classname, className)}

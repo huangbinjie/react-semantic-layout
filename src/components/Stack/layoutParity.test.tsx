@@ -6,7 +6,7 @@
 import React from 'react'
 import renderer from 'react-test-renderer'
 import { getStyles } from 'typestyle'
-import { Center, Column, Expanded, Positioned, Row, Spacer, Stack } from '../..'
+import { Center, Column, Expanded, Grid, Positioned, Row, Spacer, Stack } from '../..'
 
 function declaration(node: renderer.ReactTestInstance) {
   const rule = getStyles().match(new RegExp(`\\.${node.props.className}\\{([^}]+)\\}`))
@@ -45,6 +45,28 @@ test('Spacer preserves a fixed size on the current axis, including zero', () => 
     { width: 12, flexShrink: 0 },
     { height: 0, flexShrink: 0 },
     { flex: 1 },
+  ])
+})
+
+test('nested Spacers use the direction of their immediate layout wrapper', () => {
+  const layout = renderer.create(
+    <Row>
+      <Expanded><Spacer size={20} /></Expanded>
+      <Expanded style={{ flexDirection: 'row-reverse' }}><Spacer size={10} /></Expanded>
+      <Center><Spacer size={12} /></Center>
+      <Positioned><Spacer size={14} /></Positioned>
+      <Stack><Spacer size={16} /></Stack>
+      <Grid crossAxisCount={1}><Spacer size={18} /></Grid>
+    </Row>
+  ).root.findAllByProps({ 'debug-label': 'Spacer' })
+
+  expect(layout.map(node => node.props.style)).toEqual([
+    { height: 20, flexShrink: 0 },
+    { width: 10, flexShrink: 0 },
+    { height: 12, flexShrink: 0 },
+    { height: 14, flexShrink: 0 },
+    { height: 16, flexShrink: 0 },
+    { height: 18, flexShrink: 0 },
   ])
 })
 

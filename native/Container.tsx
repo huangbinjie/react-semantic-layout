@@ -27,6 +27,7 @@ import {
   DirectionContext,
   decodeAlignItems,
   decodeJustifyContent,
+  resolveLayoutDirection,
 } from './types';
 
 export type ContainerAlignment = 'start' | 'center' | 'end';
@@ -288,12 +289,8 @@ export const Container = memo(function Container({
     return nextStyles;
   }, [containerStyle, style]);
 
-  const direction = StyleSheet.flatten(style)?.flexDirection?.startsWith('row')
-    ? 'row'
-    : 'column';
-
   return (
-    <DirectionContext.Provider value={direction}>
+    <DirectionContext.Provider value={resolveLayoutDirection(style)}>
       <View onLayout={handleLayout} testID={testID} style={mergedStyles}>
         {children}
         {debug && (

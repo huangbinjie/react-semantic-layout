@@ -16,7 +16,7 @@ import {
   type LayoutDebugProbeProps,
   reportLayoutDebugProbe,
 } from './layoutDebug';
-import { BaseLayoutProps } from './types';
+import { BaseLayoutProps, DirectionContext, resolveLayoutDirection } from './types';
 
 export interface CenterProps extends BaseLayoutProps, LayoutDebugProbeProps {
   /**
@@ -63,7 +63,9 @@ export const Center = memo(function Center({
 
   return (
     <View onLayout={handleLayout} testID={testID} style={mergedStyles}>
-      {children}
+      <DirectionContext.Provider value={resolveLayoutDirection(style)}>
+        {children}
+      </DirectionContext.Provider>
     </View>
   );
 });

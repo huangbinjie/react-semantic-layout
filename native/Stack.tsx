@@ -14,7 +14,7 @@ import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 
 import { Container } from './Container';
 import { type LayoutDebugProbeProps } from './layoutDebug';
-import { BaseLayoutProps } from './types';
+import { BaseLayoutProps, DirectionContext } from './types';
 
 export interface StackProps extends BaseLayoutProps, LayoutDebugProbeProps {
   /**
@@ -178,7 +178,7 @@ export const Stack = memo(function Stack(props: StackProps) {
               },
             ]}
           >
-            {child}
+            <DirectionContext.Provider value="column">{child}</DirectionContext.Provider>
           </View>
         );
       })}

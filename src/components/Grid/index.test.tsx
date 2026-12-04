@@ -26,7 +26,7 @@ describe('Grid', () => {
     expect(rule).toContain('column-gap:10px')
     expect(rule).toContain('row-gap:12px')
     expect(rule).not.toContain('overflow:hidden')
-    expect(cells.map(cell => cell.props.children)).toEqual(children)
+    expect(cells.map(cell => cell.children[0])).toEqual(children)
     expect(gridRule(cells[0].props.className)).toContain('overflow-wrap:anywhere')
     expect(gridRule(cells[0].props.className)).toContain('aspect-ratio:2 / 1')
   })

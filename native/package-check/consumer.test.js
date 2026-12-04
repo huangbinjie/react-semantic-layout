@@ -2,7 +2,7 @@ const React = require('react');
 const { StyleSheet, View } = require('react-native');
 const { fireEvent, render } = require('@testing-library/react-native');
 
-const { Container, Grid, Positioned, Row, Spacer, Stack, Wrap } = require('react-semantic-layout/native');
+const { Center, Container, Expanded, Grid, Positioned, Row, Spacer, Stack, Wrap } = require('react-semantic-layout/native');
 
 test('loads the packed JavaScript with the default React Native Jest preset', () => {
   expect(require.resolve('react-semantic-layout/native')).toMatch(/dist\/native\/index\.js$/);
@@ -85,6 +85,23 @@ test('uses the Native Container direction for a nested fixed Spacer', () => {
 
   expect(StyleSheet.flatten(rendered.getByTestId('vertical').props.style)).toMatchObject({ height: 20 });
   expect(StyleSheet.flatten(rendered.getByTestId('horizontal').props.style)).toMatchObject({ width: 10 });
+});
+
+test('uses the immediate Native layout wrapper direction for nested fixed Spacers', () => {
+  const child = id => React.createElement(Spacer, { size: 20, testID: id });
+  const rendered = render(React.createElement(Row, {},
+    React.createElement(Expanded, {}, child('expanded')),
+    React.createElement(Expanded, { style: { flexDirection: 'row-reverse' } }, child('horizontal')),
+    React.createElement(Center, {}, child('center')),
+    React.createElement(Positioned, {}, child('positioned')),
+    React.createElement(Stack, { style: { flexDirection: 'row' } }, child('stack')),
+    React.createElement(Grid, { crossAxisCount: 1 }, child('grid'))
+  ));
+
+  for (const id of ['expanded', 'center', 'positioned', 'stack', 'grid']) {
+    expect(StyleSheet.flatten(rendered.getByTestId(id).props.style)).toMatchObject({ height: 20 });
+  }
+  expect(StyleSheet.flatten(rendered.getByTestId('horizontal').props.style)).toMatchObject({ width: 20 });
 });
 
 function layoutGrid(grid, width, height) {

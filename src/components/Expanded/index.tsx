@@ -1,6 +1,8 @@
 import React from 'react'
 import { style as jss } from 'typestyle'
 import classnames from 'classnames'
+import { DirectionContext } from '../../style'
+import { resolveLayoutDirection } from '../../layoutDirection'
 
 export type ExpandedProps = {
   className?: string
@@ -9,7 +11,7 @@ export type ExpandedProps = {
   style?: React.CSSProperties
 }
 
-export default function Expanded({ className = '', flex = 1, children, ...restProps }: ExpandedProps) {
+export default function Expanded({ className = '', flex = 1, children, style, ...restProps }: ExpandedProps) {
   const classname = jss({
     display: 'flex',
     flexDirection: 'column',
@@ -20,8 +22,10 @@ export default function Expanded({ className = '', flex = 1, children, ...restPr
   })
 
   return (
-    <div debug-label="Expanded" className={classnames(classname, className)} {...restProps}>
-      {children}
-    </div>
+    <DirectionContext.Provider value={resolveLayoutDirection(style)}>
+      <div debug-label="Expanded" className={classnames(classname, className)} style={style} {...restProps}>
+        {children}
+      </div>
+    </DirectionContext.Provider>
   )
 }

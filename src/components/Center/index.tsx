@@ -1,6 +1,8 @@
 import React, { CSSProperties } from 'react'
 import { style as jss } from 'typestyle'
 import classnames from 'classnames'
+import { DirectionContext } from '../../style'
+import { resolveLayoutDirection } from '../../layoutDirection'
 
 export type CenterProps = {
   className?: string
@@ -8,7 +10,7 @@ export type CenterProps = {
   children?: React.ReactNode
 }
 
-export default function Center({ className = '', children, ...restProps }: CenterProps) {
+export default function Center({ className = '', children, style, ...restProps }: CenterProps) {
   const classname = jss({
     display: 'flex',
     flexDirection: 'column',
@@ -24,12 +26,10 @@ export default function Center({ className = '', children, ...restProps }: Cente
   })
 
   return (
-    <div
-      debug-label="Center"
-      className={classnames(classname, className)}
-      {...restProps}
-    >
-      {children}
-    </div>
+    <DirectionContext.Provider value={resolveLayoutDirection(style)}>
+      <div debug-label="Center" className={classnames(classname, className)} style={style} {...restProps}>
+        {children}
+      </div>
+    </DirectionContext.Provider>
   )
 }

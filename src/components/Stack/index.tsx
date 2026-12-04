@@ -1,6 +1,7 @@
 import React, { CSSProperties, ReactNode } from 'react'
 import { style as jss } from 'typestyle'
 import classnames from 'classnames'
+import { DirectionContext } from '../../style'
 import Positioned from '../Positioned'
 
 export type StackProps = {
@@ -55,7 +56,7 @@ export default function Stack({ className = '', children, fit, ...restProps }: S
     <div className={classnames(classname, className)} debug-label="Stack" {...restProps}>
       {layers.map(({ child, positioned }, index) => positioned ? child : (
         <div className={layerClassName} key={React.isValidElement(child) ? child.key : index}>
-          {child}
+          <DirectionContext.Provider value="column">{child}</DirectionContext.Provider>
         </div>
       ))}
     </div>

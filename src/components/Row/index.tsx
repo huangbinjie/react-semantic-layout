@@ -1,6 +1,7 @@
 import React from 'react'
 import { style as jss } from 'typestyle'
 import classnames from 'classnames'
+import { resolveLayoutDirection } from '../../layoutDirection'
 import {
   AxisSize,
   DirectionContext,
@@ -50,7 +51,7 @@ export default function Row({
   })
 
   return (
-    <DirectionContext.Provider value="row">
+    <DirectionContext.Provider value={resolveLayoutDirection(restProps.style, 'row')}>
       <div
         debug-label="Row"
         className={classnames(classname, className)}

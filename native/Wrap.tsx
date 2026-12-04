@@ -26,6 +26,7 @@ import {
   decodeAlignContent,
   decodeAlignItems,
   decodeJustifyContent,
+  resolveLayoutDirection,
 } from './types';
 
 export interface WrapProps extends LayoutDebugProbeProps {
@@ -160,7 +161,7 @@ export const Wrap = memo(function Wrap({
   }, [containerStyle, style]);
 
   return (
-    <DirectionContext.Provider value={direction}>
+    <DirectionContext.Provider value={resolveLayoutDirection(style, direction)}>
       <View
         {...rootProps}
         onLayout={handleLayout}

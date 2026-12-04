@@ -16,7 +16,7 @@ import {
   type LayoutDebugProbeProps,
   reportLayoutDebugProbe,
 } from './layoutDebug';
-import { BaseLayoutProps } from './types';
+import { BaseLayoutProps, DirectionContext, resolveLayoutDirection } from './types';
 
 export interface ExpandedProps extends BaseLayoutProps, LayoutDebugProbeProps {
   /**
@@ -83,7 +83,9 @@ export const Expanded = memo(function Expanded({
 
   return (
     <View onLayout={handleLayout} testID={testID} style={mergedStyles}>
-      {children}
+      <DirectionContext.Provider value={resolveLayoutDirection(style)}>
+        {children}
+      </DirectionContext.Provider>
     </View>
   );
 });

@@ -25,6 +25,7 @@ import {
   LayoutRootProps,
   decodeAlignItems,
   decodeJustifyContent,
+  resolveLayoutDirection,
 } from './types';
 
 export interface ColumnProps extends FlexLayoutProps, LayoutDebugProbeProps {
@@ -119,7 +120,7 @@ export const Column = memo(function Column({
   }, [containerStyle, style]);
 
   return (
-    <DirectionContext.Provider value="column">
+    <DirectionContext.Provider value={resolveLayoutDirection(style)}>
       <View
         {...rootProps}
         onLayout={handleLayout}
