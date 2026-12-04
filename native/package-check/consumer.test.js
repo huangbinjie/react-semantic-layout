@@ -2,7 +2,7 @@ const React = require('react');
 const { StyleSheet, View } = require('react-native');
 const { fireEvent, render } = require('@testing-library/react-native');
 
-const { Container, Positioned, Stack, Wrap } = require('react-semantic-layout/native');
+const { Container, Grid, Positioned, Stack, Wrap } = require('react-semantic-layout/native');
 
 test('loads the packed JavaScript with the default React Native Jest preset', () => {
   expect(require.resolve('react-semantic-layout/native')).toMatch(/dist\/native\/index\.js$/);
@@ -61,6 +61,56 @@ test('uses Container alignment for the container in its parent layout', () => {
   expect(style.alignSelf).toBe('center');
   expect(style.alignItems).not.toBe('center');
   expect(style.justifyContent).not.toBe('center');
+});
+
+function layoutGrid(grid, width, height) {
+  fireEvent(grid, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width, height } } });
+}
+
+function gridTileStyles(grid) {
+  return grid.findAll(node => node.type === 'View')
+    .map(node => StyleSheet.flatten(node.props.style))
+    .filter(style => style?.position === 'absolute');
+}
+
+test('Native Grid sizes equal columns and places the fifth tile in a third row', () => {
+  const onLayout = jest.fn();
+  const children = ['1', '2', '3', '4', '5'].map(key => React.createElement(View, { key }));
+  const rendered = render(React.createElement(Grid, {
+    testID: 'grid', crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 12,
+    childAspectRatio: 2, rootProps: { onLayout },
+  }, children));
+  const grid = rendered.getByTestId('grid');
+
+  layoutGrid(grid, 200, 0);
+  const tiles = gridTileStyles(grid);
+  expect(tiles).toHaveLength(5);
+  expect(tiles.every(tile => tile.width === 95 && tile.height === 47.5)).toBe(true);
+  expect(tiles[1]).toMatchObject({ start: 105, top: 0 });
+  expect(tiles[4]).toMatchObject({ start: 0, top: 119 });
+  expect(StyleSheet.flatten(grid.props.style)).toMatchObject({ width: '100%', height: 166.5 });
+  expect(onLayout).toHaveBeenCalledTimes(1);
+
+  layoutGrid(grid, 240, 166.5);
+  expect(gridTileStyles(grid)[4]).toMatchObject({ width: 115, height: 57.5, top: 139 });
+  expect(StyleSheet.flatten(grid.props.style)).toMatchObject({ height: 196.5 });
+});
+
+test('Native Grid fills horizontal rows and gives fixed main-axis extent precedence', () => {
+  const children = ['1', '2', '3', '4', '5'].map(key => React.createElement(View, { key }));
+  const rendered = render(React.createElement(Grid, {
+    testID: 'grid', direction: 'row', crossAxisCount: 2, crossAxisSpacing: 8,
+    mainAxisSpacing: 12, childAspectRatio: 2, mainAxisExtent: 40,
+  }, children));
+  const grid = rendered.getByTestId('grid');
+
+  layoutGrid(grid, 144, 124);
+  const tiles = gridTileStyles(grid);
+  expect(tiles).toHaveLength(5);
+  expect(tiles.every(tile => tile.width === 40 && tile.height === 58)).toBe(true);
+  expect(tiles[1]).toMatchObject({ start: 0, top: 66 });
+  expect(tiles[4]).toMatchObject({ start: 104, top: 0 });
+  expect(StyleSheet.flatten(grid.props.style)).toMatchObject({ width: 144, height: '100%' });
 });
 
 test('exposes only the explicit Web and Native package entries', () => {

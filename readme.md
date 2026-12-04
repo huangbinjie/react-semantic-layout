@@ -17,7 +17,7 @@ import { Wrap } from 'react-semantic-layout/web'
 </Wrap>
 ```
 
-React Native 从 `react-semantic-layout/native` 导入。此入口面向 React Native 0.88，随包发布编译后的 JavaScript 和 TypeScript 类型声明，提供 `Row`、`Column`、`Wrap`、`Center`、`Expanded`、`Container`、`Spacer`、`Stack` 和 `Positioned`。
+React Native 从 `react-semantic-layout/native` 导入。此入口面向 React Native 0.88，随包发布编译后的 JavaScript 和 TypeScript 类型声明，提供 `Row`、`Column`、`Wrap`、`Grid`、`Center`、`Expanded`、`Container`、`Spacer`、`Stack` 和 `Positioned`。
 
 ```tsx
 import { Text } from 'react-native'

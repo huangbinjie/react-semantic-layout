@@ -55,6 +55,7 @@ const PROBEABLE_COMPONENT_NAMES = new Set([
   'Column',
   'Container',
   'Expanded',
+  'Grid',
   'Positioned',
   'Row',
   'Wrap',

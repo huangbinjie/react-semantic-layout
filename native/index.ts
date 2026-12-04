@@ -17,6 +17,9 @@ export type { ColumnProps } from './Column';
 export { Wrap } from './Wrap';
 export type { WrapProps } from './Wrap';
 
+export { Grid } from './Grid';
+export type { GridProps } from './Grid';
+
 export { Center } from './Center';
 export type { CenterProps } from './Center';
 
