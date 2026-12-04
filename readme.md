@@ -6,10 +6,10 @@
 
 ## 使用
 
-Web 从 `react-semantic-layout` 导入。`Wrap` 用 `direction` 指定流动方向，用 `spacing` 和 `runSpacing` 分别设置子项之间和行列之间的间距。
+Web 从 `react-semantic-layout/web` 导入。原有的根入口 `react-semantic-layout` 和 Web 深层导入仍然兼容。`Wrap` 用 `direction` 指定流动方向，用 `spacing` 和 `runSpacing` 分别设置子项之间和行列之间的间距。
 
 ```tsx
-import { Wrap } from 'react-semantic-layout'
+import { Wrap } from 'react-semantic-layout/web'
 
 <Wrap direction="row" spacing={8} runSpacing={12} crossAxisAlignment="center">
   <span>News</span>
@@ -17,7 +17,7 @@ import { Wrap } from 'react-semantic-layout'
 </Wrap>
 ```
 
-React Native 从 `react-semantic-layout/native` 导入。此入口面向 React Native 0.88，提供 `Row`、`Column`、`Wrap`、`Center`、`Expanded`、`Container`、`Spacer`、`Stack` 和 `Positioned`。
+React Native 从 `react-semantic-layout/native` 导入。此入口面向 React Native 0.88，随包发布编译后的 JavaScript 和 TypeScript 类型声明，提供 `Row`、`Column`、`Wrap`、`Center`、`Expanded`、`Container`、`Spacer`、`Stack` 和 `Positioned`。
 
 ```tsx
 import { Text } from 'react-native'
@@ -31,7 +31,22 @@ import { Container, Wrap } from 'react-semantic-layout/native'
 </Container>
 ```
 
-横向 Wrap 需要可用宽度，纵向 Wrap 需要可用高度。可以通过父容器提供尺寸，也可以用 Wrap 的 `style` 设置。Web Wrap 的对齐和旧属性迁移见 [Wrap 文档](src/components/Wrap/Wrap.mdx)。
+横向 `Wrap` 需要有限宽度，纵向 `Wrap` 需要有限高度。可以通过父容器提供尺寸，也可以用 `Wrap` 的 `style` 设置。对齐方式、横纵轴示例和旧 Web 属性迁移见 [Wrap 文档](https://huangbinjie.github.io/react-semantic-layout/src-components-wrap-wrap/)。
+
+React Native `Stack` 会让普通子项相互重叠。可以混用 `Positioned`，把浮层锚定在堆叠区域的边缘。有关自动尺寸及 `fit` 的说明见 [Stack 文档](https://huangbinjie.github.io/react-semantic-layout/src-components-stack-stack/)。
+
+## 开发验证
+
+安装两套开发依赖后，用 Node.js 22 运行打包检查。Web 文档站使用 Docz，CI 在 Node.js 16 下构建。
+
+```sh
+npm install
+npm ci --prefix native
+npm test -- --runInBand --no-watchman
+npm run test:package
+```
+
+`npm pack` 会先编译两个入口。`test:package` 从实际生成的安装包运行类型和消费测试，Native 测试使用 React Native 的默认 Jest preset。
 
 ## Motivation
 

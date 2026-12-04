@@ -10,8 +10,7 @@ import Positioned from '../Positioned'
 
 ## Stack
 
-提供可以重叠的布局效果。子组件有 none-positioned 的组件时，高宽是 none-positioned 子组件高宽。
-子组件没有 none-positioned 时，宽度会占满父容器。
+`Stack` 为 `Positioned` 子项提供定位区域。Web 从 `react-semantic-layout/web` 导入。有普通子项时，Web `Stack` 的宽高采用 CSS `auto`；子项全部是 `Positioned` 时，宽高采用 `100%`。
 
 ## Usage
 
@@ -24,17 +23,49 @@ import Positioned from '../Positioned'
   </Container>
 </Playground>
 
-### 有 none-positioned 组件时
+### 有普通子项时
 
 <Playground>
   <Container width="200px" height="200px" color="#ececec">
     <Stack>
-      <Container width="100px" height="100px" color="coral">none-positioned</Container>
+      <Container width="100px" height="100px" color="coral">普通子项</Container>
       <Positioned top="0px" left="0px">左上</Positioned>
       <Positioned top="0px" right="0px">右上</Positioned>
     </Stack>
   </Container>
 </Playground>
+
+## React Native
+
+从 `react-semantic-layout/native` 导入 `Stack` 和 `Positioned`。普通子项从同一个左上角开始重叠，尺寸由普通子项中最大的宽度和高度决定。默认按子项顺序绘制，后面的子项叠在前面。混用 `Positioned` 时，`top`、`right`、`bottom` 和 `left` 相对于 `Stack` 定位，绝对定位的子项不参与尺寸计算。
+
+```tsx
+import { Text, View } from 'react-native'
+import { Positioned, Stack } from 'react-semantic-layout/native'
+
+<Stack>
+  <View style={{ width: 120, height: 80, backgroundColor: 'coral' }} />
+  <View style={{ width: 48, height: 48, backgroundColor: 'skyblue' }} />
+  <Positioned bottom={8} right={8}>
+    <Text>Badge</Text>
+  </Positioned>
+</Stack>
+```
+
+子项全部为 `Positioned` 时，`Stack` 默认用 `flex: 1` 填充父容器的可用空间。`fit="stack"` 可强制使用填充模式，`fit="passthrough"` 可强制使用内容尺寸。以下示例用四个边距把 `Positioned` 铺满堆叠区域。
+
+```tsx
+import { Text, View } from 'react-native'
+import { Positioned, Stack } from 'react-semantic-layout/native'
+
+<View style={{ width: 120, height: 80 }}>
+  <Stack>
+    <Positioned top={0} right={0} bottom={0} left={0} style={{ backgroundColor: 'skyblue' }}>
+      <Text>Full area</Text>
+    </Positioned>
+  </Stack>
+</View>
+```
 
 ## Props
 

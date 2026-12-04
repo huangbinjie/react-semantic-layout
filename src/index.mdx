@@ -7,6 +7,39 @@ route: /
 
 一套布局组件，灵感来自 flutter，可以按照组件同名去 flutter 搜索相同的组件。
 
+## 使用
+
+安装 `react-semantic-layout` 后，从对应的平台入口导入组件。
+
+### Web
+
+```tsx
+import { Wrap } from 'react-semantic-layout/web'
+
+<Wrap direction="row" spacing={8} runSpacing={12}>
+  <span>News</span>
+  <span>Events</span>
+</Wrap>
+```
+
+原有的根入口 `react-semantic-layout` 和 Web 深层导入仍然兼容。
+
+### React Native
+
+```tsx
+import { Text } from 'react-native'
+import { Wrap } from 'react-semantic-layout/native'
+
+<Wrap direction="column" spacing={8} runSpacing={12} style={{ height: 120 }}>
+  <Text>News</Text>
+  <Text>Events</Text>
+</Wrap>
+```
+
+Native 入口面向 React Native 0.88，随包发布编译后的 JavaScript 和 TypeScript 类型声明。
+
+查看 [Wrap](https://huangbinjie.github.io/react-semantic-layout/src-components-wrap-wrap/) 的横纵轴示例和旧 Web 属性迁移，以及 [Stack](https://huangbinjie.github.io/react-semantic-layout/src-components-stack-stack/) 的堆叠与绝对定位示例。
+
 ## Motivation
 
 在基础组件的支持下，我们的业务代码已经很少需要写样式了，而我们的大部分工作是处理布局和实现逻辑。

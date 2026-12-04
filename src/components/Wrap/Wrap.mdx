@@ -16,7 +16,9 @@ Wrap 组件专注于提供简单灵活的换行布局，支持自定义间距和
 
 ### 基本使用
 
-`direction="row"` 时，空间不足会换到下一行。`direction="column"` 时，给容器设置有限高度，空间不足会换到下一列。
+Web 从 `react-semantic-layout/web` 导入 `Wrap`。
+
+`direction="row"` 时，子项在有限宽度内横向排列，空间不足会换到下一行。`direction="column"` 时，子项在有限高度内纵向排列，空间不足会换到下一列。
 
 <Playground>
   <Wrap direction="row" spacing={10} runSpacing={5}>
@@ -31,7 +33,24 @@ Wrap 组件专注于提供简单灵活的换行布局，支持自定义间距和
     </Container>
     <Container width="100px" height="50px" color="green">
       <Center style={{ color: '#fff' }}>Item 4</Center>
-    </Container>  </Wrap>
+    </Container>
+  </Wrap>
+</Playground>
+
+<Playground>
+  <Container height="120px">
+    <Wrap direction="column" spacing={8} runSpacing={12}>
+      <Container width="80px" height="50px" color="#ececec">
+        <Center>Item 1</Center>
+      </Container>
+      <Container width="80px" height="50px" color="coral">
+        <Center>Item 2</Center>
+      </Container>
+      <Container width="80px" height="50px" color="orange">
+        <Center>Item 3</Center>
+      </Container>
+    </Wrap>
+  </Container>
 </Playground>
 
 ### 自定义间距
@@ -87,9 +106,32 @@ Wrap 组件专注于提供简单灵活的换行布局，支持自定义间距和
   </Container>
 </Playground>
 
-### 旧版调用
+### 旧版 Web 调用
 
 传入 `direction`、`alignment`、`runAlignment`、`spacing` 或 `runSpacing` 中的任意一项即可启用新版语义。单独传 `crossAxisAlignment` 的旧调用仍用它排列整组行。迁移时把旧的 `crossAxisAlignment` 改为 `runAlignment`，把 `mainAxisAlignment`、`mainAxisGap` 和 `crossAxisGap` 分别改为 `alignment`、`spacing` 和 `runSpacing`。
+
+```tsx
+// 旧写法
+<Wrap mainAxisAlignment="center" crossAxisAlignment="between" mainAxisGap={8} crossAxisGap={12} />
+
+// 新写法，保留相同的行间排列
+<Wrap direction="row" alignment="center" runAlignment="between" spacing={8} runSpacing={12} />
+```
+
+### React Native
+
+Native `Wrap` 使用相同的新版方向和对齐属性，`spacing` 和 `runSpacing` 接受数字，`style` 接受 React Native 的 View 样式。下面的示例在高度 `120` 的范围内把第三个子项排到第二列。
+
+```tsx
+import { Text, View } from 'react-native'
+import { Wrap } from 'react-semantic-layout/native'
+
+<Wrap direction="column" spacing={8} runSpacing={12} style={{ height: 120 }}>
+  <View style={{ width: 80, height: 50 }}><Text>Item 1</Text></View>
+  <View style={{ width: 80, height: 50 }}><Text>Item 2</Text></View>
+  <View style={{ width: 80, height: 50 }}><Text>Item 3</Text></View>
+</Wrap>
+```
 
 ## Props
 
