@@ -10,31 +10,66 @@ import Positioned from '../Positioned'
 
 ## Stack
 
-提供可以重叠的布局效果。子组件有 none-positioned 的组件时，高宽是 none-positioned 子组件高宽。
-子组件没有 none-positioned 时，宽度会占满父容器。
+`Stack` 把普通子项叠放在同一个起点，宽高取普通子项中最大的宽度和高度。后面的子项默认叠在前面。`Positioned` 相对于 `Stack` 定位，其尺寸不参与堆叠区域的大小计算。
 
-## Usage
+`fit` 默认根据子项决定尺寸。只有 `Positioned` 子项时填充父级可用空间，有普通子项或没有子项时按内容定尺寸。`fit="stack"` 强制填充，`fit="passthrough"` 强制按内容定尺寸。可以用外层 `Container` 提供有限宽高。
+
+### Web
+
+Web 从 `react-semantic-layout/web` 导入。`Positioned` 的 `top`、`right`、`bottom` 和 `left` 可接受数字、百分比或其他 CSS 长度。数字按 CSS px 计算。
 
 <Playground>
-  <Container width="200px" height="200px" color="#ececec">
+  <Container width={200} height={120} color="#ececec">
     <Stack>
-      <Positioned top="0px" left="0px">左上</Positioned>
-      <Positioned top="0px" right="0px">右上</Positioned>
+      <Positioned top={0} left={0}>左上</Positioned>
+      <Positioned top="50%" right={8}>右侧</Positioned>
     </Stack>
   </Container>
 </Playground>
 
-### 有 none-positioned 组件时
+下面的堆叠区域宽 120、高 80。两个色块从同一个起点开始叠放。
 
 <Playground>
-  <Container width="200px" height="200px" color="#ececec">
-    <Stack>
-      <Container width="100px" height="100px" color="coral">none-positioned</Container>
-      <Positioned top="0px" left="0px">左上</Positioned>
-      <Positioned top="0px" right="0px">右上</Positioned>
-    </Stack>
-  </Container>
+  <Stack>
+    <Container width={120} height={60} color="coral" />
+    <Container width={48} height={80} color="skyblue" />
+    <Positioned bottom={4} right={4}>右下</Positioned>
+  </Stack>
 </Playground>
+
+### React Native
+
+从 `react-semantic-layout/native` 导入 `Stack` 和 `Positioned`。定位边距支持数字和百分比，数字按布局点计算。
+
+```tsx
+import { Text } from 'react-native'
+import { Container, Positioned, Stack } from 'react-semantic-layout/native'
+
+<Stack>
+  <Container width={120} height={80} color="coral" />
+  <Container width={48} height={48} color="skyblue" />
+  <Positioned bottom={8} right={8}>
+    <Text>Badge</Text>
+  </Positioned>
+</Stack>
+```
+
+以下示例用四个边距把 `Positioned` 铺满堆叠区域。
+
+```tsx
+import { Text } from 'react-native'
+import { Container, Positioned, Stack } from 'react-semantic-layout/native'
+
+<Container width={120} height={80}>
+  <Stack>
+    <Positioned top={0} right={0} bottom={0} left={0}>
+      <Container width="100%" height="100%" color="skyblue">
+        <Text>Full area</Text>
+      </Container>
+    </Positioned>
+  </Stack>
+</Container>
+```
 
 ## Props
 

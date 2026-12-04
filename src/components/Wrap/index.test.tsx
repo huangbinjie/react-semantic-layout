@@ -1,56 +1,49 @@
 import React from 'react'
 import renderer from 'react-test-renderer'
+import { getStyles } from 'typestyle'
 
 import Wrap from '.'
 
+function renderWrap(element: React.ReactElement) {
+  const root = renderer.create(element).root.findByType('div')
+  const rule = getStyles().split('}').find(rule => rule.startsWith(`.${root.props.className}{`))
+  return { root, rule }
+}
+
 describe('Wrap', () => {
-  test('basic', () => {
-    const tree = renderer.create(<Wrap>empty content</Wrap>).toJSON()
-    expect(tree).toMatchSnapshot()
+  test('applies item alignment to the default horizontal Wrap', () => {
+    const { rule } = renderWrap(<Wrap crossAxisAlignment="end" />)
+    expect(rule).toContain('flex-direction:row')
+    expect(rule).toContain('align-content:flex-start')
+    expect(rule).toContain('align-items:flex-end')
   })
 
-  test('with gaps only', () => {
-    const tree = renderer
-      .create(
-        <Wrap mainAxisGap={15} crossAxisGap={10}>
-          <div>Item 1</div>
-          <div>Item 2</div>
-          <div>Item 3</div>
-        </Wrap>
-      )
-      .toJSON()
-    expect(tree).toMatchSnapshot()
+  test('lays out items and runs independently in a horizontal Wrap', () => {
+    const { rule } = renderWrap(
+      <Wrap alignment="between" crossAxisAlignment="center" runAlignment="end" spacing={8} runSpacing="1rem" />
+    )
+
+    expect(rule).toContain('flex-direction:row')
+    expect(rule).toContain('flex-wrap:wrap')
+    expect(rule).toContain('justify-content:space-between')
+    expect(rule).toContain('align-items:center')
+    expect(rule).toContain('align-content:flex-end')
+    expect(rule).toContain('column-gap:8px')
+    expect(rule).toContain('row-gap:1rem')
+    expect(rule).toContain('width:100%')
   })
 
-  test('with alignment', () => {
-    const tree = renderer
-      .create(
-        <Wrap
-          mainAxisAlignment="center"
-          crossAxisAlignment="end"
-          mainAxisGap={10}
-          crossAxisGap={5}
-        >
-          <div>Item 1</div>
-          <div>Item 2</div>
-          <div>Item 3</div>
-          <div>Item 4</div>
-        </Wrap>
-      )
-      .toJSON()
-    expect(tree).toMatchSnapshot()
-  })
+  test('uses the vertical main axis and forwards root attributes and style overrides', () => {
+    const { root, rule } = renderWrap(
+      <Wrap direction="column" spacing="1rem" runSpacing={12} testID="tag-list" style={{ height: 100 }} rootProps={{ role: 'list' }} />
+    )
 
-  test('with string gap values', () => {
-    const tree = renderer
-      .create(
-        <Wrap mainAxisGap="1rem" crossAxisGap="0.5rem">
-          <div>Item 1</div>
-          <div>Item 2</div>
-          <div>Item 3</div>
-        </Wrap>
-      )
-      .toJSON()
-    expect(tree).toMatchSnapshot()
+    expect(rule).toContain('flex-direction:column')
+    expect(rule).toContain('height:100%')
+    expect(rule).toContain('row-gap:1rem')
+    expect(rule).toContain('column-gap:12px')
+    expect(root.props.style).toEqual({ height: 100 })
+    expect(root.props.role).toBe('list')
+    expect(root.props['data-testid']).toBe('tag-list')
   })
 })

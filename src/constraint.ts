@@ -1,6 +1,6 @@
 export type Constraint = {
-  maxWidth?: string
-  maxHeight?: string
-  minWidth?: string
-  minHeight?: string
+  maxWidth?: number | string
+  maxHeight?: number | string
+  minWidth?: number | string
+  minHeight?: number | string
 }

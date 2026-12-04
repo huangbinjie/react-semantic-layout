@@ -10,7 +10,9 @@ import Center from '../Center'
 
 ## Row
 
-提供水平布局的组件。等价于 `flex-direction: horizontal`
+沿水平方向排列子项。两端默认 `mainAxisSize="max"` 和 `crossAxisAlignment="center"`，因此 Row 会占用可用宽度，子项沿垂直方向居中。
+
+两端的 `gap` 都可传数字，Web 额外支持 CSS 长度。Web 的 `normal` 对齐值沿用浏览器的 CSS 行为。
 
 ### Basic
 
@@ -19,8 +21,8 @@ import Center from '../Center'
     <Container width="100px" height="100px" color="#ececec">
       <Center>居中</Center>
     </Container>
-    <Container width="100px" height="100px" color="blue">
-      <Center style={{color: "#fff"}}>居中</Center>
+    <Container width="100px" height="100px" color="blue" style={{ color: '#fff' }}>
+      <Center>居中</Center>
     </Container>
   </Row>
 </Playground>

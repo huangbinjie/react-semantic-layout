@@ -2,22 +2,52 @@ name: CI
 
 on: [push]
 
+permissions:
+  contents: read
+
 jobs:
   build:
-
     runs-on: ubuntu-latest
-
     steps:
-    - uses: actions/checkout@v2
-    - uses: butlerlogic/action-autotag@stable
-      with:
-        GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-    - name: Install node
-      uses: actions/setup-node@v1
-      with:
-        node-version: 16
-    - name: Project relative
-      run: |
-        npm install
-        npm run test
-        npm run docz:build
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 16
+      - name: Test Web and build documentation
+        run: |
+          npm install
+          npm test -- --runInBand --no-watchman
+          npm run docz:build
+          npm run docz:check-props
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify the packed Web and Native entries
+        run: |
+          npm ci --prefix native
+          npm run test:package
+
+  tag:
+    if: github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Tag a new package version
+        env:
+          PREVIOUS_COMMIT: ${{ github.event.before }}
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          previous_version=$(git show "$PREVIOUS_COMMIT:package.json" | node -p 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).version')
+          if [ "$version" = "$previous_version" ] || git show-ref --verify --quiet "refs/tags/$version"; then
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' tag -a "$version" -m "Release $version"
+          git push origin "refs/tags/$version"

@@ -2,9 +2,13 @@
 
 exports[`Stack basic 1`] = `
 <div
-  className="fqub0h7"
+  className="f11bzkh5"
   debug-label="Stack"
 >
-  empty content
+  <div
+    className="f16wm61m"
+  >
+    empty content
+  </div>
 </div>
 `;

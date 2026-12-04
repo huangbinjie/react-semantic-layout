@@ -7,6 +7,41 @@ route: /
 
 一套布局组件，灵感来自 flutter，可以按照组件同名去 flutter 搜索相同的组件。
 
+## 使用
+
+安装 `react-semantic-layout` 后，从对应的平台入口导入组件。
+
+用 `Container` 设置宽高、内外边距和约束。用 `Row`、`Wrap` 和 `Grid` 等组件表达子项的排列方式。共用布局属性在两个入口含义一致，CSS 长度和滚动方式等平台差异见 [Container 文档](https://huangbinjie.github.io/react-semantic-layout/src-components-container-container/)。
+
+### Web
+
+```tsx
+import { Wrap } from 'react-semantic-layout/web'
+
+<Wrap direction="row" spacing={8} runSpacing={12}>
+  <span>News</span>
+  <span>Events</span>
+</Wrap>
+```
+
+### React Native
+
+```tsx
+import { Text } from 'react-native'
+import { Container, Wrap } from 'react-semantic-layout/native'
+
+<Container height={120}>
+  <Wrap direction="column" spacing={8} runSpacing={12}>
+    <Text>News</Text>
+    <Text>Events</Text>
+  </Wrap>
+</Container>
+```
+
+Native 入口面向 React Native 0.88，随包发布编译后的 JavaScript 和 TypeScript 类型声明。
+
+查看 [Wrap](https://huangbinjie.github.io/react-semantic-layout/src-components-wrap-wrap/) 的流式布局、[Grid](https://huangbinjie.github.io/react-semantic-layout/src-components-grid-grid/) 的等尺寸网格，以及 [Stack](https://huangbinjie.github.io/react-semantic-layout/src-components-stack-stack/) 的堆叠与绝对定位示例。
+
 ## Motivation
 
 在基础组件的支持下，我们的业务代码已经很少需要写样式了，而我们的大部分工作是处理布局和实现逻辑。
@@ -21,11 +56,11 @@ route: /
 
 https://flutter.dev/docs/development/ui/layout
 
-目前从 `style` 拆分出来的布局属性有：display，margin，padding，overflow等等，具体需要参考 `Container` 的实现。
+将宽高、间距和溢出设置放在 `Container` 上。
 
 ### 约束(Constraint)
 
-只有 4 个属性 `max-width`, `max-height`, `min-width`, `min-height`。
+`Container` 的 `constraints` 接收 `maxWidth`、`maxHeight`、`minWidth` 和 `minHeight`。
 
 ### 样式(Style)
 

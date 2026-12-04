@@ -1,23 +1,32 @@
 import React from 'react'
 import { style as jss } from 'typestyle'
 import classnames from 'classnames'
-import { Alignment, decodeAlignment, decodeAxisSize } from '../../style'
+import { resolveLayoutDirection } from '../../layoutDirection'
+import { Alignment, Direction, DirectionContext, decodeAlignment, decodeAxisSize } from '../../style'
 
-export type WrapProps = {
-  className?: string
-  /** 水平对齐方式 */
-  mainAxisAlignment?: Alignment
-  /** 垂直对齐方式 */
-  crossAxisAlignment?: Alignment
-  /** 水平尺寸 */
+export type WrapAlignment = Exclude<Alignment, 'stretch' | 'normal'>
+export type WrapCrossAlignment = Exclude<Alignment, 'between' | 'normal'>
+
+export type WrapProps = React.HTMLAttributes<HTMLDivElement> & {
+  /** 主轴方向。默认水平排列，空间不足时换行。 */
+  direction?: Direction
+  /** 同一行或列内，沿主轴排列子项。 */
+  alignment?: WrapAlignment
+  /** 沿交叉轴排列各行或各列。 */
+  runAlignment?: WrapAlignment | 'stretch'
+  /** 同一行或列内的子项间距，数字单位为 px。 */
+  spacing?: number | string
+  /** 行与行或列与列之间的间距，数字单位为 px。 */
+  runSpacing?: number | string
+  /** 同一行或列内，沿交叉轴对齐子项。 */
+  crossAxisAlignment?: WrapCrossAlignment
+  /** 主轴尺寸 */
   mainAxisSize?: 'min' | 'max'
-  /** 垂直尺寸 */
+  /** 交叉轴尺寸 */
   crossAxisSize?: 'min' | 'max'
-  /** 水平间距 */
-  mainAxisGap?: number | string
-  /** 垂直间距 */
-  crossAxisGap?: number | string
-  style?: React.CSSProperties
+  testID?: string
+  debug?: boolean
+  rootProps?: Omit<React.HTMLAttributes<HTMLDivElement>, 'children' | 'className' | 'style'>
 }
 
 /**
@@ -26,39 +35,52 @@ export type WrapProps = {
  */
 export default function Wrap({
   className = '',
-  mainAxisAlignment = 'start',
+  direction = 'row',
+  alignment = 'start',
+  runAlignment = 'start',
+  spacing = 0,
+  runSpacing = 0,
   crossAxisAlignment = 'start',
   mainAxisSize = 'max',
   crossAxisSize = 'min',
-  mainAxisGap = 0,
-  crossAxisGap = 0,
+  testID,
+  debug = false,
+  rootProps,
   children,
   ...restProps
-}: React.PropsWithChildren<WrapProps>) {
-  const mainAxisGapValue =
-    typeof mainAxisGap === 'number' ? `${mainAxisGap}px` : mainAxisGap
-  const crossAxisGapValue =
-    typeof crossAxisGap === 'number' ? `${crossAxisGap}px` : crossAxisGap
-  // 简单的 flex-wrap 布局
-  const flexStyles: any = {
-    display: 'flex',
-    flexWrap: 'wrap',
-    width: decodeAxisSize(mainAxisSize),
-    height: decodeAxisSize(crossAxisSize),
-    justifyContent: decodeAlignment(mainAxisAlignment),
-    alignContent: decodeAlignment(crossAxisAlignment),
-    gap: `${crossAxisGapValue} ${mainAxisGapValue}`,
-  }
+}: WrapProps) {
+  const isHorizontal = direction === 'row'
+  const itemGap = typeof spacing === 'number' ? `${spacing}px` : spacing
+  const lineGap = typeof runSpacing === 'number' ? `${runSpacing}px` : runSpacing
+  const mainSize = decodeAxisSize(mainAxisSize)
+  const crossSize = decodeAxisSize(crossAxisSize)
 
-  const classname = jss(flexStyles)
+  const classname = jss({
+    display: 'flex',
+    flexDirection: direction,
+    flexShrink: 1,
+    flexWrap: 'wrap',
+    width: isHorizontal ? mainSize : crossSize,
+    height: isHorizontal ? crossSize : mainSize,
+    justifyContent: decodeAlignment(alignment),
+    alignContent: decodeAlignment(runAlignment),
+    alignItems: decodeAlignment(crossAxisAlignment),
+    columnGap: isHorizontal ? itemGap : lineGap,
+    rowGap: isHorizontal ? lineGap : itemGap,
+    ...(debug && { outline: '1px dashed #ff8800' }),
+  })
 
   return (
-    <div
-      debug-label="Wrap"
-      className={classnames(classname, className)}
-      {...restProps}
-    >
-      {children}
-    </div>
+    <DirectionContext.Provider value={resolveLayoutDirection(restProps.style, direction)}>
+      <div
+        debug-label="Wrap"
+        className={classnames(classname, className)}
+        {...rootProps}
+        {...(testID !== undefined && { 'data-testid': testID })}
+        {...restProps}
+      >
+        {children}
+      </div>
+    </DirectionContext.Provider>
   )
 }

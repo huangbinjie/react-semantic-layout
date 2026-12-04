@@ -16,42 +16,63 @@ Wrap 组件专注于提供简单灵活的换行布局，支持自定义间距和
 
 ### 基本使用
 
-默认支持自动换行：
+Web 从 `react-semantic-layout/web` 导入 `Wrap`。
+
+`direction="row"` 时，子项在有限宽度内横向排列，空间不足会换到下一行。`direction="column"` 时，子项在有限高度内纵向排列，空间不足会换到下一列。
 
 <Playground>
-  <Wrap mainAxisGap={10} crossAxisGap={5}>
-    <Container width="100px" height="50px" color="#ececec">
-      <Center>Item 1</Center>
-    </Container>
-    <Container width="100px" height="50px" color="coral">
-      <Center>Item 2</Center>
-    </Container>
-    <Container width="100px" height="50px" color="blue">
-      <Center style={{ color: '#fff' }}>Item 3</Center>
-    </Container>
-    <Container width="100px" height="50px" color="green">
-      <Center style={{ color: '#fff' }}>Item 4</Center>
-    </Container>  </Wrap>
-</Playground>
-
-### 自定义间距
-
-支持设置不同的主轴和交叉轴间距：
-
-<Playground>
-  <Container width="300px">
-    <Wrap mainAxisGap={20} crossAxisGap={15}>
+  <Container width="220px" constraints={{ maxWidth: '100%' }}>
+    <Wrap direction="row" spacing={10} runSpacing={5}>
       <Container width="100px" height="50px" color="#ececec">
         <Center>Item 1</Center>
       </Container>
       <Container width="100px" height="50px" color="coral">
         <Center>Item 2</Center>
       </Container>
-      <Container width="100px" height="50px" color="blue">
-        <Center style={{ color: '#fff' }}>Item 3</Center>
+      <Container width="100px" height="50px" color="blue" style={{ color: '#fff' }}>
+        <Center>Item 3</Center>
       </Container>
-      <Container width="100px" height="50px" color="green">
-        <Center style={{ color: '#fff' }}>Item 4</Center>
+      <Container width="100px" height="50px" color="green" style={{ color: '#fff' }}>
+        <Center>Item 4</Center>
+      </Container>
+    </Wrap>
+  </Container>
+</Playground>
+
+<Playground>
+  <Container height="120px">
+    <Wrap direction="column" spacing={8} runSpacing={12}>
+      <Container width="80px" height="50px" color="#ececec">
+        <Center>Item 1</Center>
+      </Container>
+      <Container width="80px" height="50px" color="coral">
+        <Center>Item 2</Center>
+      </Container>
+      <Container width="80px" height="50px" color="orange">
+        <Center>Item 3</Center>
+      </Container>
+    </Wrap>
+  </Container>
+</Playground>
+
+### 自定义间距
+
+`spacing` 控制同一行或列内的间距，`runSpacing` 控制行与行或列与列之间的间距。数字按 CSS 像素处理，也可以传 `1rem` 等 CSS 长度。
+
+<Playground>
+  <Container width="300px">
+    <Wrap spacing={20} runSpacing={15}>
+      <Container width="100px" height="50px" color="#ececec">
+        <Center>Item 1</Center>
+      </Container>
+      <Container width="100px" height="50px" color="coral">
+        <Center>Item 2</Center>
+      </Container>
+      <Container width="100px" height="50px" color="blue" style={{ color: '#fff' }}>
+        <Center>Item 3</Center>
+      </Container>
+      <Container width="100px" height="50px" color="green" style={{ color: '#fff' }}>
+        <Center>Item 4</Center>
       </Container>
       <Container width="100px" height="50px" color="orange">
         <Center>Item 5</Center>
@@ -62,29 +83,47 @@ Wrap 组件专注于提供简单灵活的换行布局，支持自定义间距和
 
 ### 对齐方式
 
-支持水平和垂直对齐：
+`alignment` 沿主轴排列同一行或列的子项。`crossAxisAlignment` 沿交叉轴对齐同一行或列的子项。`runAlignment` 沿交叉轴排列整组行或列。
 
 <Playground>
-  <Container height="200px" color="#f0f0f0">
-    <Wrap 
-      mainAxisAlignment="center" 
+  <Container width="200px" height="200px" color="#f0f0f0">
+    <Wrap
+      alignment="center"
       crossAxisAlignment="center"
+      runAlignment="between"
       crossAxisSize="max"
-      mainAxisGap={10}
-      crossAxisGap={10}
+      spacing={10}
+      runSpacing={10}
     >
       <Container width="80px" height="40px" color="coral">
         <Center>1</Center>
       </Container>
-      <Container width="80px" height="40px" color="blue">
-        <Center style={{ color: '#fff' }}>2</Center>
+      <Container width="80px" height="40px" color="blue" style={{ color: '#fff' }}>
+        <Center>2</Center>
       </Container>
-      <Container width="80px" height="40px" color="green">
-        <Center style={{ color: '#fff' }}>3</Center>
+      <Container width="80px" height="40px" color="green" style={{ color: '#fff' }}>
+        <Center>3</Center>
       </Container>
     </Wrap>
   </Container>
 </Playground>
+
+### React Native
+
+Native `Wrap` 使用相同的方向和对齐属性，`spacing` 和 `runSpacing` 接受数字。下面的 `Container` 提供 `120` 点可用高度，第三个子项会排到第二列。
+
+```tsx
+import { Text } from 'react-native'
+import { Container, Wrap } from 'react-semantic-layout/native'
+
+<Container height={120}>
+  <Wrap direction="column" spacing={8} runSpacing={12}>
+    <Container width={80} height={50}><Text>Item 1</Text></Container>
+    <Container width={80} height={50}><Text>Item 2</Text></Container>
+    <Container width={80} height={50}><Text>Item 3</Text></Container>
+  </Wrap>
+</Container>
+```
 
 ## Props
 
