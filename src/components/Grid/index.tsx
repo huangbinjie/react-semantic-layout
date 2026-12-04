@@ -1,98 +1,70 @@
 import React from 'react'
 import { style as jss } from 'typestyle'
 import classnames from 'classnames'
-import { Alignment, decodeAlignment, decodeAxisSize } from '../../style'
+import { Direction } from '../../style'
 
-export type GridProps = {
-  className?: string
-  /** 水平对齐方式 */
-  mainAxisAlignment?: Alignment
-  /** 垂直对齐方式 */
-  crossAxisAlignment?: Alignment
-  /** 水平尺寸 */
-  mainAxisSize?: 'min' | 'max'
-  /** 垂直尺寸 */
-  crossAxisSize?: 'min' | 'max'
-  /** 水平间距 */
-  mainAxisGap?: number | string
-  /** 垂直间距 */
-  crossAxisGap?: number | string
-  /** 水平方向子组件个数（列数） */
-  columns?: number
-  /** 垂直方向子组件个数（行数） */
-  rows?: number
-  style?: React.CSSProperties
+export type GridProps = React.HTMLAttributes<HTMLDivElement> & {
+  /** 主轴方向。纵向 Grid 先填满一行，横向 Grid 先填满一列。 */
+  direction?: Direction
+  /** 交叉轴上的格子数，必须是正整数。 */
+  crossAxisCount: number
+  /** 主轴上相邻行或列之间的间距。 */
+  mainAxisSpacing?: number | string
+  /** 同一行或列内相邻格子之间的间距。 */
+  crossAxisSpacing?: number | string
+  /** 格子交叉轴尺寸与主轴尺寸的比例，默认 1。 */
+  childAspectRatio?: number
+  /** 格子的固定主轴尺寸，单位 px。设置后以此尺寸为准。 */
+  mainAxisExtent?: number
 }
 
-/**
- * Grid 组件，提供网格布局
- * 使用 CSS Grid 或 Flexbox 实现固定网格布局
- * 可以指定行数和列数，控制子元素的排列
- */
+/** 沿主轴自动增加行或列的等尺寸网格。 */
 export default function Grid({
-  className = '',
-  mainAxisAlignment = 'start',
-  crossAxisAlignment = 'start',
-  mainAxisSize = 'max',
-  crossAxisSize = 'min',
-  mainAxisGap = 0,
-  crossAxisGap = 0,
-  columns,
-  rows,
+  className,
+  direction = 'column',
+  crossAxisCount,
+  mainAxisSpacing = 0,
+  crossAxisSpacing = 0,
+  childAspectRatio = 1,
+  mainAxisExtent,
   children,
   ...restProps
-}: React.PropsWithChildren<GridProps>) {
-  const mainAxisGapValue =
-    typeof mainAxisGap === 'number' ? `${mainAxisGap}px` : mainAxisGap
-  const crossAxisGapValue =
-    typeof crossAxisGap === 'number' ? `${crossAxisGap}px` : crossAxisGap
+}: GridProps) {
+  const isHorizontal = direction === 'row'
+  const mainGap = typeof mainAxisSpacing === 'number' ? `${mainAxisSpacing}px` : mainAxisSpacing
+  const crossGap = typeof crossAxisSpacing === 'number' ? `${crossAxisSpacing}px` : crossAxisSpacing
+  const crossTracks = `repeat(${crossAxisCount}, minmax(0, 1fr))`
+  // Keep implicit tracks at their tile size when they extend beyond the grid.
+  const mainTrack = mainAxisExtent === undefined ? 'max-content' : `${mainAxisExtent}px`
 
-  let gridStyles: any
-  if (columns || rows) {
-    // 使用 CSS Grid 布局
-    gridStyles = {
-      display: 'grid',
-      gap: `${crossAxisGapValue} ${mainAxisGapValue}`,
-      justifyContent: decodeAlignment(mainAxisAlignment),
-      alignContent: decodeAlignment(crossAxisAlignment),
-      width: decodeAxisSize(mainAxisSize),
-      height: decodeAxisSize(crossAxisSize),
-    }
+  const gridClass = jss({
+    display: 'grid',
+    gridAutoFlow: isHorizontal ? 'column' : 'row',
+    alignContent: 'start',
+    justifyContent: 'start',
+    columnGap: isHorizontal ? mainGap : crossGap,
+    rowGap: isHorizontal ? crossGap : mainGap,
+    ...(isHorizontal
+      ? { gridTemplateRows: crossTracks, gridAutoColumns: mainTrack }
+      : { gridTemplateColumns: crossTracks, gridAutoRows: mainTrack }),
+  })
 
-    if (columns && rows) {
-      // 同时指定行数和列数
-      gridStyles.gridTemplateColumns = `repeat(${columns}, 1fr)`
-      gridStyles.gridTemplateRows = `repeat(${rows}, 1fr)`
-      gridStyles.overflow = 'hidden'
-    } else if (columns) {
-      // 只指定列数，行数自动
-      gridStyles.gridTemplateColumns = `repeat(${columns}, 1fr)`
-    } else if (rows) {
-      // 只指定行数，让网格自动分配列数
-      gridStyles.gridTemplateRows = `repeat(${rows}, 1fr)`
-      gridStyles.gridAutoFlow = 'column'
-      gridStyles.gridAutoColumns = '1fr'
-    }
-  } else {
-    // 如果没有指定行列数，回退到简单的 flex 布局
-    gridStyles = {
-      display: 'flex',
-      flexWrap: 'wrap',
-      justifyContent: decodeAlignment(mainAxisAlignment),
-      alignContent: decodeAlignment(crossAxisAlignment),
-      gap: `${crossAxisGapValue} ${mainAxisGapValue}`,
-    }
-  }
-
-  const classname = jss(gridStyles)
+  const cellClass = jss({
+    minWidth: 0,
+    minHeight: 0,
+    overflow: 'hidden',
+    overflowWrap: 'anywhere',
+    ...(mainAxisExtent === undefined && {
+      // CSS aspect-ratio uses width / height. Grid uses cross axis / main axis.
+      aspectRatio: isHorizontal ? `1 / ${childAspectRatio}` : `${childAspectRatio} / 1`,
+    }),
+  })
 
   return (
-    <div
-      debug-label="Grid"
-      className={classnames(classname, className)}
-      {...restProps}
-    >
-      {children}
+    <div debug-label="Grid" className={classnames(gridClass, className)} {...restProps}>
+      {React.Children.map(children, child => child == null ? null : (
+        <div className={cellClass}>{child}</div>
+      ))}
     </div>
   )
 }

@@ -1,190 +1,65 @@
 ---
 name: Grid
 menu: components
-description: 网格布局组件，提供灵活的网格排列功能
+description: 按主轴自动扩展的等尺寸网格
 ---
 
 import { Playground, Props } from 'docz'
-import Grid from './index'
-import Container from '../Container'
-import Center from '../Center'
+import Grid from '../Grid'
 
-# Grid
+## Grid
 
-Grid 组件提供了网格布局功能，支持通过指定行数和列数来创建规整的网格布局。当没有指定网格尺寸时，会回退到 flex 布局。
+从 `react-semantic-layout/web` 导入 `Grid`。格子按 Flutter 固定交叉轴数量的规则排列。横轴格子数由 `crossAxisCount` 指定，更多子项会继续沿主轴排列。
 
-## 基础用法
+- `direction="column"` 默认沿竖直主轴排列。先填满一行，`crossAxisCount` 指定列数。
+- `direction="row"` 沿水平主轴排列。先填满一列，`crossAxisCount` 指定行数。给 Grid 设置有限高度来确定行高。
+- `mainAxisSpacing` 设置行间距（纵向）或列间距（横向）。`crossAxisSpacing` 设置同一行或列内的格子间距。
 
-<Playground>
-  <Grid columns={3} mainAxisGap={16} crossAxisGap={16}>
-    <Container padding="20px" color="#f0f0f0">
-      <Center>1</Center>
-    </Container>
-    <Container padding="20px" color="#f0f0f0">
-      <Center>2</Center>
-    </Container>
-    <Container padding="20px" color="#f0f0f0">
-      <Center>3</Center>
-    </Container>
-    <Container padding="20px" color="#f0f0f0">
-      <Center>4</Center>
-    </Container>
-    <Container padding="20px" color="#f0f0f0">
-      <Center>5</Center>
-    </Container>
-    <Container padding="20px" color="#f0f0f0">
-      <Center>6</Center>
-    </Container>
-  </Grid>
-</Playground>
+### 纵向排列
 
-## 指定列数
-
-通过 `columns` 属性可以指定网格的列数：
+`childAspectRatio` 表示「格子的交叉轴尺寸 ÷ 主轴尺寸」，默认值为 `1`。下面的格子宽是高的两倍。长词会在格子内折行，第五个子项继续排到第三行。
 
 <Playground>
-  <Grid columns={4} mainAxisGap={12} crossAxisGap={12}>
-    {Array.from({ length: 8 }, (_, i) => (
-      <Container
-        key={i}
-        padding="15px"
-        color="#e6f3ff"
-        style={{ border: '1px solid #91d5ff' }}
-      >
-        <Center>Item {i + 1}</Center>
-      </Container>
+  <Grid
+    crossAxisCount={2}
+    crossAxisSpacing={12}
+    mainAxisSpacing={8}
+    childAspectRatio={2}
+    style={{ width: 260, maxWidth: '100%' }}
+  >
+    {['VeryLongLabelWithoutAnySpaces', '2', '3', '4', '5'].map(label => (
+      <div key={label} style={{ height: '100%', boxSizing: 'border-box', padding: 8, background: '#e2e8f0' }}>
+        {label}
+      </div>
     ))}
   </Grid>
 </Playground>
 
-## 指定行数
+### 横向排列
 
-通过 `rows` 属性可以指定网格的行数：
-
-<Playground>
-  <Grid rows={2} mainAxisGap={16} crossAxisGap={16}>
-    {Array.from({ length: 6 }, (_, i) => (
-      <Container
-        key={i}
-        padding="20px"
-        color="#fff2e6"
-        style={{ border: '1px solid #ffb366' }}
-      >
-        <Center>Item {i + 1}</Center>
-      </Container>
-    ))}
-  </Grid>
-</Playground>
-
-## 同时指定行数和列数
-
-可以同时指定行数和列数来创建固定尺寸的网格：
+`mainAxisExtent` 用像素固定每个格子在主轴上的尺寸，优先于 `childAspectRatio`。这里每列宽 `84px`，两个子项填满一列后继续排到右侧。父容器提供横向滚动。
 
 <Playground>
-  <Grid rows={2} columns={3} mainAxisGap={16} crossAxisGap={16}>
-    {Array.from({ length: 6 }, (_, i) => (
-      <Container
-        key={i}
-        padding="20px"
-        color="#f6ffed"
-        style={{ border: '1px solid #95de64' }}
-      >
-        <Center>{i + 1}</Center>
-      </Container>
-    ))}
-  </Grid>
-</Playground>
-
-## 对齐方式
-
-支持主轴和交叉轴的对齐设置：
-
-<Playground>
-  <Container height="300px" style={{ border: '1px solid #ddd' }}>
+  <div style={{ width: 240, maxWidth: '100%', overflowX: 'auto' }}>
     <Grid
-      columns={2}
-      mainAxisAlignment="center"
-      crossAxisAlignment="center"
-      mainAxisGap={20}
-      crossAxisGap={20}
-      crossAxisSize="max"
+      direction="row"
+      crossAxisCount={2}
+      crossAxisSpacing={8}
+      mainAxisSpacing={8}
+      mainAxisExtent={84}
+      style={{ height: 104 }}
     >
-      <Container padding="20px" color="#ffeaa7">
-        <Center>1</Center>
-      </Container>
-      <Container padding="20px" color="#ffeaa7">
-        <Center>2</Center>
-      </Container>
-      <Container padding="20px" color="#ffeaa7">
-        <Center>3</Center>
-      </Container>
-      <Container padding="20px" color="#ffeaa7">
-        <Center>4</Center>
-      </Container>
-    </Grid>
-  </Container>
-</Playground>
-
-## 无网格尺寸（Flex 回退）
-
-当没有指定 `columns` 或 `rows` 时，Grid 组件会回退到 flex 布局：
-
-<Playground>
-  <Grid mainAxisGap={16} crossAxisGap={16}>
-    {Array.from({ length: 5 }, (_, i) => (
-      <Container
-        key={i}
-        padding="15px 25px"
-        color="#e6fffb"
-        style={{ border: '1px solid #87e8de' }}
-      >
-        <Center>Flex Item {i + 1}</Center>
-      </Container>
-    ))}
-  </Grid>
-</Playground>
-
-## 自定义间距
-
-支持不同的间距设置，可以使用数字（像素）或字符串：
-
-<Playground>
-  <div>
-    <h4>大间距</h4>    <Grid columns={3} mainAxisGap={32} crossAxisGap={24}>
-      {Array.from({ length: 6 }, (_, i) => (
-        <Container
-          key={i}
-          padding="15px"
-          color="#fff1f0"
-          style={{ border: '1px solid #ffaaa5' }}
-        >
-          <Center>{i + 1}</Center>
-        </Container>
-      ))}
-    </Grid>
-    <h4 style={{ marginTop: '32px' }}>使用 rem 单位</h4>    <Grid columns={4} mainAxisGap="1rem" crossAxisGap="0.5rem">
-      {Array.from({ length: 8 }, (_, i) => (
-        <Container
-          key={i}
-          padding="10px"
-          color="#f9f0ff"
-          style={{ border: '1px solid #d3adf7' }}
-        >
-          <Center>{i + 1}</Center>
-        </Container>
+      {['1', '2', '3', '4', '5'].map(label => (
+        <div key={label} style={{ height: '100%', display: 'grid', placeItems: 'center', background: '#dcfce7' }}>
+          {label}
+        </div>
       ))}
     </Grid>
   </div>
 </Playground>
 
+每个直接子项占一格。超出单格边界的内容在格内裁切，后续格子仍会继续排列。间距可传像素数字或 `1rem` 等 CSS 长度。
+
 ## Props
 
 <Props of={Grid} />
-
-## 使用场景
-
-- **产品展示网格**: 创建整齐的产品卡片网格
-- **图片画廊**: 按固定列数排列图片
-- **仪表板布局**: 创建规整的数据卡片网格
-- **表单布局**: 创建多列表单字段布局
-- **响应式网格**: 结合媒体查询实现响应式网格
