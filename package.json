@@ -28,6 +28,7 @@
     "test:package": "node scripts/checkPackage.cjs",
     "docz:dev": "docz dev",
     "docz:build": "docz build",
+    "docz:check-props": "node scripts/checkDocs.cjs",
     "docz:serve": "docz build && docz serve",
     "build": "rm -fr dist && tsc && npm --prefix native run build",
     "travis:script": "npm test",
