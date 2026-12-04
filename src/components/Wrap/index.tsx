@@ -60,6 +60,7 @@ export default function Wrap({
   // The old API used crossAxisAlignment for the alignment of whole rows.
   const usesRunProps = direction !== undefined || alignment !== undefined ||
     runAlignment !== undefined || spacing !== undefined || runSpacing !== undefined
+  const parentAxis = React.useContext(DirectionContext)
   const axis = direction ?? 'row'
   const isHorizontal = axis === 'row'
   const itemGap = spacing ?? mainAxisGap
@@ -90,7 +91,7 @@ export default function Wrap({
   })
 
   return (
-    <DirectionContext.Provider value={axis}>
+    <DirectionContext.Provider value={usesRunProps ? axis : parentAxis}>
       <div
         debug-label="Wrap"
         className={classnames(classname, className)}
