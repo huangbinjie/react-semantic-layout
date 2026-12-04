@@ -16,10 +16,10 @@ Wrap 组件专注于提供简单灵活的换行布局，支持自定义间距和
 
 ### 基本使用
 
-默认支持自动换行：
+`direction="row"` 时，空间不足会换到下一行。`direction="column"` 时，给容器设置有限高度，空间不足会换到下一列。
 
 <Playground>
-  <Wrap mainAxisGap={10} crossAxisGap={5}>
+  <Wrap direction="row" spacing={10} runSpacing={5}>
     <Container width="100px" height="50px" color="#ececec">
       <Center>Item 1</Center>
     </Container>
@@ -36,11 +36,11 @@ Wrap 组件专注于提供简单灵活的换行布局，支持自定义间距和
 
 ### 自定义间距
 
-支持设置不同的主轴和交叉轴间距：
+`spacing` 控制同一行或列内的间距，`runSpacing` 控制行与行或列与列之间的间距。数字按 CSS 像素处理，也可以传 `1rem` 等 CSS 长度。
 
 <Playground>
   <Container width="300px">
-    <Wrap mainAxisGap={20} crossAxisGap={15}>
+    <Wrap spacing={20} runSpacing={15}>
       <Container width="100px" height="50px" color="#ececec">
         <Center>Item 1</Center>
       </Container>
@@ -62,16 +62,17 @@ Wrap 组件专注于提供简单灵活的换行布局，支持自定义间距和
 
 ### 对齐方式
 
-支持水平和垂直对齐：
+`alignment` 沿主轴排列同一行或列的子项。`crossAxisAlignment` 沿交叉轴对齐同一行或列的子项。`runAlignment` 沿交叉轴排列整组行或列。
 
 <Playground>
-  <Container height="200px" color="#f0f0f0">
-    <Wrap 
-      mainAxisAlignment="center" 
+  <Container width="200px" height="200px" color="#f0f0f0">
+    <Wrap
+      alignment="center"
       crossAxisAlignment="center"
+      runAlignment="between"
       crossAxisSize="max"
-      mainAxisGap={10}
-      crossAxisGap={10}
+      spacing={10}
+      runSpacing={10}
     >
       <Container width="80px" height="40px" color="coral">
         <Center>1</Center>
@@ -85,6 +86,10 @@ Wrap 组件专注于提供简单灵活的换行布局，支持自定义间距和
     </Wrap>
   </Container>
 </Playground>
+
+### 旧版调用
+
+传入 `direction`、`alignment`、`runAlignment`、`spacing` 或 `runSpacing` 中的任意一项即可启用新版语义。单独传 `crossAxisAlignment` 的旧调用仍用它排列整组行。迁移时把旧的 `crossAxisAlignment` 改为 `runAlignment`，把 `mainAxisAlignment`、`mainAxisGap` 和 `crossAxisGap` 分别改为 `alignment`、`spacing` 和 `runSpacing`。
 
 ## Props
 

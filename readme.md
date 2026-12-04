@@ -4,6 +4,35 @@
 
 一套布局组件，灵感来自 flutter，可以按照组件同名去 flutter 搜索相同的组件。
 
+## 使用
+
+Web 从 `react-semantic-layout` 导入。`Wrap` 用 `direction` 指定流动方向，用 `spacing` 和 `runSpacing` 分别设置子项之间和行列之间的间距。
+
+```tsx
+import { Wrap } from 'react-semantic-layout'
+
+<Wrap direction="row" spacing={8} runSpacing={12} crossAxisAlignment="center">
+  <span>News</span>
+  <span>Events</span>
+</Wrap>
+```
+
+React Native 从 `react-semantic-layout/native` 导入。此入口面向 React Native 0.88，提供 `Row`、`Column`、`Wrap`、`Center`、`Expanded`、`Container`、`Spacer`、`Stack` 和 `Positioned`。
+
+```tsx
+import { Text } from 'react-native'
+import { Container, Wrap } from 'react-semantic-layout/native'
+
+<Container px={16} py={8}>
+  <Wrap spacing={8} runSpacing={12} crossAxisAlignment="center">
+    <Text>News</Text>
+    <Text>Events</Text>
+  </Wrap>
+</Container>
+```
+
+横向 Wrap 需要可用宽度，纵向 Wrap 需要可用高度。可以通过父容器提供尺寸，也可以用 Wrap 的 `style` 设置。Web Wrap 的对齐和旧属性迁移见 [Wrap 文档](src/components/Wrap/Wrap.mdx)。
+
 ## Motivation
 
 在基础组件的支持下，我们的业务代码已经很少需要写样式了，而我们的大部分工作是处理布局和实现逻辑。
