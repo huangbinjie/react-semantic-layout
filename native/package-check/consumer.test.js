@@ -2,7 +2,7 @@ const React = require('react');
 const { StyleSheet, View } = require('react-native');
 const { fireEvent, render } = require('@testing-library/react-native');
 
-const { Positioned, Stack, Wrap } = require('react-semantic-layout/native');
+const { Container, Positioned, Stack, Wrap } = require('react-semantic-layout/native');
 
 test('loads the packed JavaScript with the default React Native Jest preset', () => {
   expect(require.resolve('react-semantic-layout/native')).toMatch(/dist\/native\/index\.js$/);
@@ -47,6 +47,20 @@ test('overlaps ordinary Stack children and sizes to the largest measured layer',
   while (parent && parent.type !== 'View') parent = parent.parent;
   expect(parent).toBe(rendered.getByTestId('stack'));
   expect(StyleSheet.flatten(pin.props.style)).toMatchObject({ position: 'absolute', right: 0 });
+});
+
+test('uses Container alignment for the container in its parent layout', () => {
+  const rendered = render(React.createElement(Container, {
+    alignment: 'center',
+    width: 100,
+    height: 100,
+    testID: 'container',
+  }, React.createElement(View)));
+
+  const style = StyleSheet.flatten(rendered.getByTestId('container').props.style);
+  expect(style.alignSelf).toBe('center');
+  expect(style.alignItems).not.toBe('center');
+  expect(style.justifyContent).not.toBe('center');
 });
 
 test('exposes only the explicit Web and Native package entries', () => {

@@ -29,7 +29,8 @@ import {
 
 export interface ContainerProps extends BaseLayoutProps, LayoutDebugProbeProps {
   /**
-   * 内容对齐方式
+   * 容器自身在父布局交叉轴上的对齐方式，对应 React Native 的 alignSelf。
+   * 容器内的内容居中可以使用 Center。
    * @default 'stretch'
    */
   alignment?: Alignment;

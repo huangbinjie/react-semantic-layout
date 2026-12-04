@@ -35,6 +35,8 @@ import { Container, Wrap } from 'react-semantic-layout/native'
 
 React Native `Stack` 会让普通子项相互重叠。可以混用 `Positioned`，把浮层锚定在堆叠区域的边缘。有关自动尺寸及 `fit` 的说明见 [Stack 文档](https://huangbinjie.github.io/react-semantic-layout/src-components-stack-stack/)。
 
+Native `Container` 的 `alignment` 设置容器自身在父布局交叉轴上的位置。例如，在 `Column` 中传 `alignment="center"` 会水平居中这个容器。使用 `Center` 可以让容器内部的内容沿两个轴居中。
+
 ## 开发验证
 
 安装两套开发依赖后，用 Node.js 22 运行打包检查。Web 文档站使用 Docz，CI 在 Node.js 16 下构建。
