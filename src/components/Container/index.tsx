@@ -1,7 +1,7 @@
 import React, { forwardRef, HTMLAttributes } from 'react'
 import { style as jss } from 'typestyle'
 import classnames from 'classnames'
-import { AxisSize, decodeAlignment, Overflow } from '../../style'
+import { AxisSize, decodeAlignment, DirectionContext, Overflow } from '../../style'
 import { Constraint } from '../../constraint'
 
 export type ContainerAlignment = 'start' | 'center' | 'end'
@@ -68,8 +68,11 @@ export default forwardRef<HTMLDivElement, ContainerProps>(function Container({
   noShrink = false,
   className,
   children,
+  style,
   ...restProps
 }, ref) {
+  const direction = style?.flexDirection?.startsWith('row') ? 'row' : 'column'
+
   const classname = jss({
     // React Native measures layout dimensions against the border box.
     boxSizing: 'border-box',
@@ -103,9 +106,11 @@ export default forwardRef<HTMLDivElement, ContainerProps>(function Container({
   })
 
   return (
-    <div ref={ref} className={classnames(classname, className)} debug-label="Container" {...restProps}>
-      {children}
-    </div>
+    <DirectionContext.Provider value={direction}>
+      <div ref={ref} className={classnames(classname, className)} debug-label="Container" style={style} {...restProps}>
+        {children}
+      </div>
+    </DirectionContext.Provider>
   )
 })
 

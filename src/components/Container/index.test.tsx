@@ -3,6 +3,8 @@ import renderer from 'react-test-renderer'
 import { getStyles } from 'typestyle'
 
 import Container from '.'
+import Row from '../Row'
+import Spacer from '../Spacer'
 
 describe('Container', () => {
   test('provides a flex column for nested Container sizing and self alignment by default', () => {
@@ -16,6 +18,19 @@ describe('Container', () => {
 
     expect(rule).toContain('display:flex')
     expect(rule).toContain('flex-direction:column')
+  })
+
+  test('uses the Container direction for a nested fixed Spacer', () => {
+    const root = renderer.create(
+      <Row>
+        <Container><Spacer size={20} /></Container>
+        <Container style={{ flexDirection: 'row' }}><Spacer size={10} /></Container>
+      </Row>
+    ).root
+    const spacers = root.findAllByProps({ 'debug-label': 'Spacer' })
+
+    expect(spacers[0].props.style).toMatchObject({ height: 20, flexShrink: 0 })
+    expect(spacers[1].props.style).toMatchObject({ width: 10, flexShrink: 0 })
   })
 
   test('separates content alignment, self alignment, and the box dimensions', () => {

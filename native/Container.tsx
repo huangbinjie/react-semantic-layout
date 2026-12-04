@@ -24,6 +24,7 @@ import {
   Alignment,
   AxisSize,
   BaseLayoutProps,
+  DirectionContext,
   decodeAlignItems,
   decodeJustifyContent,
 } from './types';
@@ -287,17 +288,23 @@ export const Container = memo(function Container({
     return nextStyles;
   }, [containerStyle, style]);
 
+  const direction = StyleSheet.flatten(style)?.flexDirection?.startsWith('row')
+    ? 'row'
+    : 'column';
+
   return (
-    <View onLayout={handleLayout} testID={testID} style={mergedStyles}>
-      {children}
-      {debug && (
-        <LayoutDebugFrame
-          borderColor="#0000FF"
-          componentName="Container"
-          fillColor="rgba(0, 0, 255, 0.05)"
-        />
-      )}
-    </View>
+    <DirectionContext.Provider value={direction}>
+      <View onLayout={handleLayout} testID={testID} style={mergedStyles}>
+        {children}
+        {debug && (
+          <LayoutDebugFrame
+            borderColor="#0000FF"
+            componentName="Container"
+            fillColor="rgba(0, 0, 255, 0.05)"
+          />
+        )}
+      </View>
+    </DirectionContext.Provider>
   );
 });
 

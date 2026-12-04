@@ -10,7 +10,7 @@ import Row from '../Row'
 
 ## Spacer
 
-在 `Row` 或 `Column` 主轴上占据空间。默认填充剩余空间，设置 `size` 后使用固定尺寸。数字在 Web 中表示 CSS px，在 Native 中表示布局点。
+在父布局的主轴上占据空间。默认填充剩余空间，设置 `size` 后使用固定尺寸。数字在 Web 中表示 CSS px，在 Native 中表示布局点。直接放在 `Container` 中时，默认占据纵向空间。如果要让 `Spacer` 跟随横向 `Container`，通过 `style.flexDirection` 设置方向。
 
 ### Basic
 
