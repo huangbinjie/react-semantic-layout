@@ -9,19 +9,44 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./native": "./native/index.ts",
+    "./web": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./native": {
+      "types": "./dist/native/index.d.ts",
+      "default": "./dist/native/index.js"
+    },
+    "./dist": "./dist/index.js",
+    "./dist/components/*.js": "./dist/components/*.js",
+    "./dist/components/*.d.ts": "./dist/components/*.d.ts",
+    "./dist/components/*": "./dist/components/*/index.js",
+    "./dist/*.js": "./dist/*.js",
+    "./dist/*.d.ts": "./dist/*.d.ts",
+    "./dist/*": "./dist/*.js",
+    "./src/*.ts": "./src/*.ts",
+    "./src/components/*.tsx": "./src/components/*.tsx",
+    "./src/components/*": "./src/components/*/index.tsx",
+    "./src/*": "./src/*.ts",
     "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "web": ["dist/index.d.ts"],
+      "native": ["dist/native/index.d.ts"]
+    }
   },
   "scripts": {
     "type-check": "tsc --noEmit",
     "test": "jest",
+    "test:package": "node scripts/checkPackage.cjs",
     "docz:dev": "docz dev",
     "docz:build": "docz build",
     "docz:serve": "docz build && docz serve",
-    "build": "rm -fr dist && tsc",
+    "build": "rm -fr dist && tsc && npm --prefix native run build",
     "travis:script": "npm test",
     "travis:before-script": "yarn",
-    "prepublishOnly": "npm run build"
+    "prepack": "npm run build"
   },
   "repository": {
     "type": "git",

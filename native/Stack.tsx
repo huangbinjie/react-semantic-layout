@@ -3,15 +3,18 @@
  * @date 2026-12-04
  * @description Stack - 堆叠布局组件，根据子组件类型自动调整尺寸
  */
-import React, { Children, isValidElement, memo, useMemo } from 'react';
-import { type StyleProp, StyleSheet, ViewStyle } from 'react-native';
+import React, {
+  Children,
+  isValidElement,
+  memo,
+  useMemo,
+  useState,
+} from 'react';
+import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 
 import { Container } from './Container';
 import { type LayoutDebugProbeProps } from './layoutDebug';
 import { BaseLayoutProps } from './types';
-
-// Positioned 组件的类型标识
-const POSITIONED_DISPLAY_NAME = 'Positioned';
 
 export interface StackProps extends BaseLayoutProps, LayoutDebugProbeProps {
   /**
@@ -34,7 +37,7 @@ export interface StackProps extends BaseLayoutProps, LayoutDebugProbeProps {
  *
  * 智能尺寸模式：
  * - 如果所有子组件都是 Positioned，Stack 会占满父容器（flex: 1）
- * - 如果有非 Positioned 子组件（混合情况），Stack 会根据这些子组件自适应大小
+ * - 如果有非 Positioned 子组件，Stack 根据它们的最大宽度和最大高度自适应
  * - 可以通过 fit 属性强制指定行为
  *
  * @example
@@ -86,53 +89,64 @@ export const Stack = memo(function Stack(props: StackProps) {
     fit,
   } = props;
 
-  // 检测子组件中是否全是 Positioned 组件
-  const allPositioned = useMemo(() => {
-    if (fit !== undefined) {
-      // 如果明确指定了 fit，不需要检测
-      return fit === 'stack';
-    }
-
-    // 自动检测：遍历所有子组件
-    const childrenArray = Children.toArray(children);
-    if (childrenArray.length === 0) {
-      return false; // 没有子组件，自适应大小
-    }
-
-    // 检查是否所有子组件都是 Positioned
-    return childrenArray.every(child => {
-      if (isValidElement(child)) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const displayName = (child.type as any)?.displayName;
-        return displayName === POSITIONED_DISPLAY_NAME;
-      }
-      return false;
-    });
-  }, [children, fit]);
-
-  // 根据是否全是 Positioned 决定 Stack 的尺寸
-  const stackStyle = useMemo<ViewStyle>(
+  const layers = useMemo(
     () =>
-      allPositioned
-        ? { flex: 1 } // 全是 Positioned：占满父容器
-        : {},
-    [allPositioned],
+      Children.toArray(children).map((child, index) => ({
+        child,
+        key: isValidElement(child) ? String(child.key) : String(index),
+        positioned:
+          isValidElement(child) &&
+          (child.type as { displayName?: string }).displayName === 'Positioned',
+      })),
+    [children],
   );
+  const fillsParent =
+    fit === 'stack' ||
+    (fit === undefined &&
+      layers.length > 0 &&
+      layers.every((layer) => layer.positioned));
+  const direction = StyleSheet.flatten(style)?.flexDirection;
+  const horizontal = direction === 'row' || direction === 'row-reverse';
+  const mainAxis = horizontal ? 'width' : 'height';
+  const trailingMargin = {
+    row: 'marginEnd',
+    'row-reverse': 'marginStart',
+    column: 'marginBottom',
+    'column-reverse': 'marginTop',
+  } as const;
 
-  const mergedStyles = useMemo<StyleProp<ViewStyle>>(() => {
-    const nextStyles: StyleProp<ViewStyle>[] = [
-      componentStyles.container,
-      stackStyle,
-    ];
-
-    if (Array.isArray(style)) {
-      nextStyles.push(...style);
-    } else if (style) {
-      nextStyles.push(style);
+  const [sizes, setSizes] = useState<
+    ReadonlyMap<string, { width: number; height: number }>
+  >(() => new Map());
+  const [previousLayers, setPreviousLayers] = useState(layers);
+  if (previousLayers !== layers) {
+    setPreviousLayers(layers);
+    const retainedSizes = new Map(sizes);
+    for (const { key } of previousLayers) {
+      if (!layers.some((layer) => layer.key === key && !layer.positioned)) {
+        retainedSizes.delete(key);
+      }
     }
+    setSizes(retainedSizes);
+  }
 
-    return nextStyles;
-  }, [stackStyle, style]);
+  function measureLayer(key: string, event: LayoutChangeEvent) {
+    const { width, height } = event.nativeEvent.layout;
+    setSizes((current) => {
+      const previous = current.get(key);
+      if (previous?.width === width && previous.height === height) {
+        return current;
+      }
+      return new Map(current).set(key, { width, height });
+    });
+  }
+
+  const maxMainSize = Math.max(
+    0,
+    ...layers.map(({ key, positioned }) =>
+      positioned ? 0 : (sizes.get(key)?.[mainAxis] ?? 0),
+    ),
+  );
 
   return (
     <Container
@@ -140,9 +154,39 @@ export const Stack = memo(function Stack(props: StackProps) {
       __onLayoutDebugProbe={__onLayoutDebugProbe}
       size="min"
       testID={testID}
-      style={mergedStyles}
+      style={[
+        componentStyles.container,
+        fillsParent ? componentStyles.fill : componentStyles.shrink,
+        style,
+      ]}
     >
-      {children}
+      {layers.map(({ child, key, positioned }) => {
+        if (positioned) {
+          return child;
+        }
+        return (
+          <View
+            key={key}
+            onLayout={(event) => measureLayer(key, event)}
+            pointerEvents="box-none"
+            style={[
+              componentStyles.layer,
+              {
+                [trailingMargin[direction ?? 'column']]: -(
+                  sizes.get(key)?.[mainAxis] ?? 0
+                ),
+              },
+            ]}
+          >
+            {child}
+          </View>
+        );
+      })}
+      {maxMainSize > 0 && (
+        // Keep layers in Yoga's flow for intrinsic measurement and hit testing.
+        // Their margins cancel each layer's main-axis size. The spacer restores the largest size.
+        <View pointerEvents="none" style={{ [mainAxis]: maxMainSize }} />
+      )}
     </Container>
   );
 });
@@ -152,5 +196,15 @@ Stack.displayName = 'Stack';
 const componentStyles = StyleSheet.create({
   container: {
     position: 'relative',
+  },
+  fill: {
+    flex: 1,
+  },
+  shrink: {
+    alignSelf: 'flex-start',
+  },
+  layer: {
+    alignSelf: 'flex-start',
+    flexShrink: 0,
   },
 });

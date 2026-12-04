@@ -1,0 +1,19 @@
+{
+  "name": "react-semantic-layout-native-dev",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@react-native/babel-preset": "0.88.0",
+    "@react-native/jest-preset": "0.88.0",
+    "@testing-library/react-native": "13.3.3",
+    "@types/react": "19.2.14",
+    "babel-jest": "29.7.0",
+    "jest": "29.7.0",
+    "react": "19.3.0",
+    "react-native": "0.88.0",
+    "react-test-renderer": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}

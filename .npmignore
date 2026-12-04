@@ -1,6 +1,8 @@
 node_modules/
 .docz/
 docs/
+/native/
+/scripts/
 doczrc.js
 test/
 *.mdx
