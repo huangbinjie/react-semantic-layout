@@ -25,7 +25,7 @@ Web 从 `react-semantic-layout/web` 导入 `Grid`，React Native 从 `react-sema
   <Container width="260px" constraints={{ maxWidth: '100%' }}>
     <Grid crossAxisCount={2} crossAxisSpacing={12} mainAxisSpacing={8} childAspectRatio={2}>
       {['VeryLongLabelWithoutAnySpaces', '2', '3', '4', '5'].map(label => (
-        <Container key={label} height="100%" padding="8px" color="#e2e8f0" style={{ boxSizing: 'border-box' }}>
+        <Container key={label} height="100%" p={8} color="#e2e8f0">
           {label}
         </Container>
       ))}
@@ -35,10 +35,10 @@ Web 从 `react-semantic-layout/web` 导入 `Grid`，React Native 从 `react-sema
 
 ### Web 横向排列
 
-`mainAxisExtent` 用像素固定每个格子在主轴上的尺寸，优先于 `childAspectRatio`。这里每列宽 `84px`，两个子项填满一列后继续排到右侧。外层 `Container` 通过 `alignment="start"` 启用 Flex 布局，让 Grid 撑满容器的高度，并提供横向滚动。
+`mainAxisExtent` 用像素固定每个格子在主轴上的尺寸，优先于 `childAspectRatio`。这里每列宽 `84px`，两个子项填满一列后继续排到右侧。外层 `Container` 提供有限高度、水平 flex 布局和横向滚动。
 
 <Playground>
-  <Container width="240px" height="104px" constraints={{ maxWidth: '100%' }} overflow="auto" alignment="start">
+  <Container width="240px" height="104px" constraints={{ maxWidth: '100%' }} overflow="auto" style={{ display: 'flex', flexDirection: 'row' }}>
     <Grid
       direction="row"
       crossAxisCount={2}
@@ -55,7 +55,7 @@ Web 从 `react-semantic-layout/web` 导入 `Grid`，React Native 从 `react-sema
   </Container>
 </Playground>
 
-每个直接子项占一格。超出单格边界的内容在格内裁切，后续格子仍会继续排列。Web 间距可传像素数字或 `1rem` 等 CSS 长度。
+每个直接子项占一格。超出单格边界的内容在格内裁切，后续格子仍会继续排列。Web 间距可传像素数字或 `1rem` 等 CSS 长度，Native 间距以布局点表示。
 
 ### React Native
 

@@ -1,14 +1,14 @@
 import React, { forwardRef, PropsWithChildren } from 'react'
 import { style as jss } from 'typestyle'
 import classnames from 'classnames'
-import { only } from '../../utils'
 
 export type PositionedProps = {
   className?: string
-  top?: string
-  left?: string
-  bottom?: string
-  right?: string
+  /** Numeric insets are CSS pixels. Both platforms support percentages; other CSS lengths are Web-only. */
+  top?: number | string
+  left?: number | string
+  bottom?: number | string
+  right?: number | string
   zIndex?: number
   style?: React.CSSProperties
 }
@@ -17,7 +17,14 @@ export default forwardRef<HTMLDivElement, PropsWithChildren<PositionedProps>>(fu
   const { className = '', children, top, right, left, bottom, zIndex, ...restProps } = props
 
   const classname = jss({
-    position: 'absolute', top, bottom, left, right, zIndex
+    position: 'absolute',
+    display: 'flex',
+    flexDirection: 'column',
+    top,
+    bottom,
+    left,
+    right,
+    zIndex,
   })
 
   return (
@@ -27,7 +34,7 @@ export default forwardRef<HTMLDivElement, PropsWithChildren<PositionedProps>>(fu
       debug-label="Positioned"
       {...restProps}
     >
-      {only(children)}
+      {children}
     </div>
   )
 })

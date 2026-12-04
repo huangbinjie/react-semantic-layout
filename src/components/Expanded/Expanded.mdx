@@ -11,7 +11,7 @@ import Expanded from './'
 
 ## Expanded
 
-一个会自动占满 `Row`, `Column`可用空间的组件。等价于 `flex: 1`
+用在 `Row` 或 `Column` 内。多个 `Expanded` 按各自的 `flex` 比例分配主轴剩余空间，默认 `flex={1}`。例如 `flex={1}` 和 `flex={2}` 各获得剩余空间的三分之一和三分之二。
 
 ## Usage
 
@@ -44,7 +44,7 @@ import Expanded from './'
       <Expanded>
         <Container color="coral"><Center>左边</Center></Container>
       </Expanded>
-      <Container width="20px" color="red">间距</Container>
+      <Container width={20} />
       <Expanded>
         <Container color="coral"><Center>右边</Center></Container>
       </Expanded>

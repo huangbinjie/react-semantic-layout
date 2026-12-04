@@ -10,34 +10,36 @@ import Positioned from '../Positioned'
 
 ## Stack
 
-`Stack` 为 `Positioned` 子项提供定位区域。Web 从 `react-semantic-layout/web` 导入。有普通子项时，Web `Stack` 的宽高采用 CSS `auto`；子项全部是 `Positioned` 时，宽高采用 `100%`。
+`Stack` 把普通子项叠放在同一个起点，宽高取普通子项中最大的宽度和高度。后面的子项默认叠在前面。`Positioned` 相对于 `Stack` 定位，其尺寸不参与堆叠区域的大小计算。
 
-## Usage
+`fit` 默认根据子项决定尺寸。只有 `Positioned` 子项时填充父级可用空间，有普通子项或没有子项时按内容定尺寸。`fit="stack"` 强制填充，`fit="passthrough"` 强制按内容定尺寸。可以用外层 `Container` 提供有限宽高。
+
+### Web
+
+Web 从 `react-semantic-layout/web` 导入。`Positioned` 的 `top`、`right`、`bottom` 和 `left` 可接受数字、百分比或其他 CSS 长度。数字按 CSS px 计算。
 
 <Playground>
-  <Container width="200px" height="200px" color="#ececec">
+  <Container width={200} height={120} color="#ececec">
     <Stack>
-      <Positioned top="0px" left="0px">左上</Positioned>
-      <Positioned top="0px" right="0px">右上</Positioned>
+      <Positioned top={0} left={0}>左上</Positioned>
+      <Positioned top="50%" right={8}>右侧</Positioned>
     </Stack>
   </Container>
 </Playground>
 
-### 有普通子项时
+下面的堆叠区域宽 120、高 80。两个色块从同一个起点开始叠放。
 
 <Playground>
-  <Container width="200px" height="200px" color="#ececec">
-    <Stack>
-      <Container width="100px" height="100px" color="coral">普通子项</Container>
-      <Positioned top="0px" left="0px">左上</Positioned>
-      <Positioned top="0px" right="0px">右上</Positioned>
-    </Stack>
-  </Container>
+  <Stack>
+    <Container width={120} height={60} color="coral" />
+    <Container width={48} height={80} color="skyblue" />
+    <Positioned bottom={4} right={4}>右下</Positioned>
+  </Stack>
 </Playground>
 
-## React Native
+### React Native
 
-从 `react-semantic-layout/native` 导入 `Stack` 和 `Positioned`。普通子项从同一个左上角开始重叠，尺寸由普通子项中最大的宽度和高度决定。默认按子项顺序绘制，后面的子项叠在前面。混用 `Positioned` 时，`top`、`right`、`bottom` 和 `left` 相对于 `Stack` 定位，绝对定位的子项不参与尺寸计算。
+从 `react-semantic-layout/native` 导入 `Stack` 和 `Positioned`。定位边距支持数字和百分比，数字按布局点计算。
 
 ```tsx
 import { Text } from 'react-native'
@@ -52,7 +54,7 @@ import { Container, Positioned, Stack } from 'react-semantic-layout/native'
 </Stack>
 ```
 
-子项全部为 `Positioned` 时，`Stack` 默认用 `flex: 1` 填充父容器的可用空间。`fit="stack"` 可强制使用填充模式，`fit="passthrough"` 可强制使用内容尺寸。以下示例用四个边距把 `Positioned` 铺满堆叠区域。
+以下示例用四个边距把 `Positioned` 铺满堆叠区域。
 
 ```tsx
 import { Text } from 'react-native'

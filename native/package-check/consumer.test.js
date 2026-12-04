@@ -49,18 +49,30 @@ test('overlaps ordinary Stack children and sizes to the largest measured layer',
   expect(StyleSheet.flatten(pin.props.style)).toMatchObject({ position: 'absolute', right: 0 });
 });
 
-test('uses Container alignment for the container in its parent layout', () => {
+test('separates Native Container content alignment, self alignment, and box dimensions', () => {
   const rendered = render(React.createElement(Container, {
     alignment: 'center',
-    width: 100,
+    selfAlignment: 'end',
+    width: 240,
     height: 100,
+    constraints: { minHeight: 64, maxWidth: '100%' },
+    p: 4,
+    px: 12,
+    pt: 8,
+    m: 2,
+    my: 6,
+    mt: 0,
+    border: true,
     testID: 'container',
   }, React.createElement(View)));
 
   const style = StyleSheet.flatten(rendered.getByTestId('container').props.style);
-  expect(style.alignSelf).toBe('center');
-  expect(style.alignItems).not.toBe('center');
-  expect(style.justifyContent).not.toBe('center');
+  expect(style).toMatchObject({
+    boxSizing: 'border-box', width: 240, height: 100, maxWidth: '100%', minHeight: 64,
+    alignSelf: 'flex-end', alignItems: 'center', justifyContent: 'center',
+    padding: 4, paddingHorizontal: 12, paddingTop: 8,
+    margin: 2, marginVertical: 6, marginTop: 0, borderWidth: 1,
+  });
 });
 
 function layoutGrid(grid, width, height) {

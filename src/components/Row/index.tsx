@@ -11,7 +11,9 @@ import {
 
 export type RowProps = {
   className?: string
+  /** `normal` uses the browser's CSS alignment. */
   mainAxisAlignment?: Alignment
+  /** `normal` uses the browser's CSS alignment. */
   crossAxisAlignment?: Alignment
   mainAxisSize?: AxisSize
   crossAxisSize?: AxisSize
@@ -20,14 +22,14 @@ export type RowProps = {
 }
 
 /**
- * 上下布局的组件。
+ * 水平布局的组件。
  * 高度是最高的子组件的高度。
  * 宽度默认最大
  * 高度默认最小
  */
 export default function Row({
   className = '',
-  crossAxisAlignment = 'normal',
+  crossAxisAlignment = 'center',
   mainAxisAlignment = 'start',
   mainAxisSize = 'max',
   crossAxisSize = 'min',
@@ -38,9 +40,11 @@ export default function Row({
   const classname = jss({
     display: 'flex',
     flexDirection: 'row',
-    alignItems: decodeAlignment(crossAxisAlignment),
-    justifyContent: decodeAlignment(mainAxisAlignment),
-    width: decodeAxisSize(mainAxisSize),
+    alignItems: decodeAlignment(crossAxisAlignment === 'between' ? 'start' : crossAxisAlignment),
+    justifyContent: decodeAlignment(mainAxisAlignment === 'stretch' ? 'start' : mainAxisAlignment),
+    width: mainAxisSize === 'min' ? 'fit-content' : '100%',
+    alignSelf: mainAxisSize === 'min' ? 'center' : undefined,
+    // Percentage heights require a definite containing block in CSS.
     height: decodeAxisSize(crossAxisSize),
     gap: typeof gap === 'number' ? `${gap}px` : gap,
   })

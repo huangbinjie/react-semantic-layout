@@ -12,7 +12,9 @@ import Center from '../Center'
 
 ## Column
 
-提供垂直布局的组件。等价于 `flex-direction: column`
+沿垂直方向排列子项。两端默认 `mainAxisSize="min"`，高度由内容决定，交叉轴默认拉伸子项。
+
+两端的 `gap` 都可传数字，Web 额外支持 CSS 长度。Web 的 `normal` 对齐值沿用浏览器的 CSS 行为。
 
 ## 使用
 
@@ -30,19 +32,21 @@ import Center from '../Center'
 ### 上下左右布局
 
 <Playground>
-  <Container height="500px">
-    <Column>
+  <Container height={240}>
+    <Column mainAxisSize="max">
       <Container>
         <Center>Navbar</Center>
       </Container>
-      <Row crossAxisSize="max">
-        <Container width="100px" height="100%">
-          <Center>Sidebar</Center>
-        </Container>
-        <Expanded>
-          <Center>Main</Center>
-        </Expanded>
-      </Row>
+      <Expanded>
+        <Row crossAxisSize="max">
+          <Container width={100} height="100%" alignment="center">
+            Sidebar
+          </Container>
+          <Expanded>
+            <Center>Main</Center>
+          </Expanded>
+        </Row>
+      </Expanded>
     </Column>
   </Container>
 </Playground>

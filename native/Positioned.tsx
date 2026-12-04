@@ -14,24 +14,26 @@ import { Container } from './Container';
 import { type LayoutDebugProbeProps } from './layoutDebug';
 import { BaseLayoutProps } from './types';
 
+type PositionedOffset = number | `${number}%`;
+
 export interface PositionedProps
   extends BaseLayoutProps, LayoutDebugProbeProps {
   /**
    * 顶部距离
    */
-  top?: number;
+  top?: PositionedOffset;
   /**
    * 左侧距离
    */
-  left?: number;
+  left?: PositionedOffset;
   /**
    * 底部距离
    */
-  bottom?: number;
+  bottom?: PositionedOffset;
   /**
    * 右侧距离
    */
-  right?: number;
+  right?: PositionedOffset;
   /**
    * 层级
    */

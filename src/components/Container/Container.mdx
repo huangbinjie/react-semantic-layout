@@ -4,98 +4,76 @@ menu: components
 ---
 
 import { Playground, Props } from 'docz'
+import Column from '../Column'
 import Container from '../Container'
 
 ## Container
 
-容器。基础组件，提供各种布局效果。只能传一个子组件。
+用 `Container` 设置尺寸、间距、约束和外观。Web 和 React Native 的同名布局属性含义一致。
 
-> 内部使用 flex 布局，搭配其他元素使用的时候需注意。
+### 尺寸和外观
 
-## 不同与 flutter 的点
+`width`、`height` 和 `constraints` 设定容器的 border-box 尺寸，包含边框和内边距。数字在 Web 中表示 CSS px，在 Native 中表示布局点。两端均支持百分比尺寸，Web 还支持 `12rem` 等 CSS 长度。空容器可用明确的宽高设置占位尺寸。
 
-个人觉得前端的实现需要结合前端的场景和实现难度和用户感受，不需要可以的照抄 flutter，所以总有一些不太一样的地方。
-
-- 约束的生效方式受限于前端实现，只能对自己约束，而不是子组件。
-- 为使 Container 能更胜任前端的日常工作，增加了类似 overflow 的属性。
-- Continer 的盒模型会在某些条件下发生改变，比如设置了 `alignment` 属性后会变成 `flex`。
-
-## Usage
-
-### Basic
+`color` 设置背景，`radius` 设置圆角，`border` 和 `borderColor` 设置边框宽度和颜色。用 `noShrink` 禁止容器在 flex 布局中被压缩。`size` 默认为 `min`，用 `size="max"` 沿父级主轴占用剩余空间。
 
 <Playground>
-  <Container width="100px" height="100px" color="#ececec">
-    展示一个方块
-  </Container>
+  <Container width={100} height={100} color="#ececec" radius={8} border={1} borderColor="#94a3b8" />
 </Playground>
 
 ### 间距
 
-同时支持字符串和 object 写法
+内边距用 `p`、`px`、`py`、`pt`、`pr`、`pb`、`pl`，外边距使用对应的 `m` 写法。同一边上的优先级依次为单边、轴、整体。Web 另外支持 CSS 风格的 `padding` 和 `margin`。
 
 <Playground>
-  <Container width="100px" height="100px" color="#ececec" margin={{top: "10px"}} padding="10px">
-    展示一个方块
-  </Container>
-</Playground>
-
-### 对齐
-
-alignment 属性可以指定对齐方式。
-
-> 这是一种妥协。web 前端用户倾向于把 Container 当 div 使用。当不传 alignment 属性的时候，Container 的盒模型是 `block`，否则是 `flex`.
-
-#### start
-<Playground>
-  <Container alignment="start" width="100px" height="100px" color="#ececec">
+  <Container width={140} height={100} color="#ececec" p={8} px={16} pl={24} mt={10}>
     文字
   </Container>
 </Playground>
 
-#### center
+### 对齐内部内容
+
+`alignment` 同时设置水平和垂直方向的内容对齐，可选 `start`、`center`、`end`。没有传值时由容器的默认布局处理。
+
 <Playground>
-  <Container alignment="center" width="100px" height="100px" color="#ececec">
-    文字
-  </Container>
+  <Column gap={8}>
+    <Container alignment="start" width={100} height={100} color="#ececec">
+      文字
+    </Container>
+    <Container alignment="center" width={100} height={100} color="#ececec">
+      文字
+    </Container>
+    <Container alignment="end" width={100} height={100} color="#ececec">
+      文字
+    </Container>
+  </Column>
 </Playground>
 
-#### end
-<Playground>
-  <Container alignment="end" width="100px" height="100px" color="#ececec">
-    文字
-  </Container>
-</Playground>
+### 对齐容器自身
 
-### 有子组件
-
-有子组件的时候， Container 会紧贴子组件。
+`selfAlignment` 控制容器在父级交叉轴上的位置，可取 `auto`、`start`、`center`、`end` 或 `stretch`，默认 `stretch`。旧 Native 代码里用于对齐容器自身的 `alignment` 改为 `selfAlignment`。
 
 <Playground>
-  <Container color="#ececec">
-    展示一个方块
-  </Container>
-</Playground>
-
-### 没有子组件
-
-没有子组件的时候，Container 会尽可能的大。
-
-<Playground>
-  <Container width="100px" height="100px">
-    <Container color="#ececec"></Container>
+  <Container width={200} color="#f1f5f9">
+    <Column>
+      <Container selfAlignment="center" width={100} height={48} color="#cbd5e1" />
+    </Column>
   </Container>
 </Playground>
 
 ### 约束
 
-约束只对组件本身有效。
+`constraints` 接收 `minWidth`、`maxWidth`、`minHeight` 和 `maxHeight`，约束生效于容器本身。
 
 <Playground>
-  <Container constraints={{maxWidth: '100px', maxHeight: '100px'}} width="200px" height="200px" color="#ececec">
-    100 的方块
+  <Container constraints={{ maxWidth: 100, maxHeight: 100 }} width={200} height={200} color="#ececec">
+    100 × 100
   </Container>
 </Playground>
+
+### 裁切和滚动
+
+`overflow="visible"` 和 `overflow="hidden"` 两端通用。Native 的裁切遵循容器圆角。Web 还支持 `overflow="auto"` 和 `overflow="scroll"`，Native 使用 `ScrollView` 提供滚动。
 
 ## Props
 

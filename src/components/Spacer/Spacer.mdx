@@ -10,7 +10,7 @@ import Row from '../Row'
 
 ## Spacer
 
-占满剩余空间，等价于 `flex: 1`
+在 `Row` 或 `Column` 主轴上占据空间。默认填充剩余空间，设置 `size` 后使用固定尺寸。数字在 Web 中表示 CSS px，在 Native 中表示布局点。
 
 ### Basic
 
@@ -22,6 +22,16 @@ import Row from '../Row'
   </Row>
 </Playground>
 
+### 固定间距
+
+<Playground>
+  <Row>
+    <Container width={60} height={40} color="#ececec" />
+    <Spacer size={20} />
+    <Container width={60} height={40} color="coral" />
+  </Row>
+</Playground>
+
 ## Props
 
-无
+<Props of={Spacer} />

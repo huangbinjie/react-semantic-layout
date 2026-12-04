@@ -1,135 +1,116 @@
-import React, { forwardRef, HTMLAttributes, useContext } from 'react'
-import { Properties } from 'csstype'
-import { detect } from 'detect-browser'
+import React, { forwardRef, HTMLAttributes } from 'react'
 import { style as jss } from 'typestyle'
 import classnames from 'classnames'
-import {
-  Alignment,
-  decodeAlignment,
-  LayoutStyle,
-  LayoutStyleKey,
-  Overflow,
-  DirectionContext
-} from '../../style'
+import { AxisSize, decodeAlignment, Overflow } from '../../style'
 import { Constraint } from '../../constraint'
-import { only, Omit } from '../../utils'
 
-const browser = detect()
-const isIe = browser && browser.name === 'ie'
+export type ContainerAlignment = 'start' | 'center' | 'end'
+export type ContainerSelfAlignment = ContainerAlignment | 'auto' | 'stretch'
 
 export type ContainerGap = {
-  top?: 0 | string
-  left?: 0 | string
-  bottom?: 0 | string
-  right?: 0 | string
+  top?: number | string
+  left?: number | string
+  bottom?: number | string
+  right?: number | string
 }
 
-export interface ContainerProps extends Omit<LayoutStyle, 'margin' | 'padding'>, HTMLAttributes<HTMLDivElement> {
-  /**
-   * 指定 Container 子节点的对其方式
-   * 
-   * 注意，Container 默认为 Block 布局，指定了该属性则会变成 Flex 布局
-   */
-  alignment?: Alignment
-  width?: string
-  height?: string
-  margin?: string | ContainerGap
-  padding?: string | ContainerGap
-  className?: string
-  children?: React.ReactNode
-  /**
-   * 约束
-   * 
-   * 对自己生效
-   */
+export interface ContainerProps extends HTMLAttributes<HTMLDivElement> {
+  /** Aligns children inside the Container on both axes. */
+  alignment?: ContainerAlignment
+  /** Aligns the Container in its parent on the cross axis. */
+  selfAlignment?: ContainerSelfAlignment
+  width?: number | string
+  height?: number | string
   constraints?: Constraint
+  padding?: number | string | ContainerGap
+  p?: number
+  px?: number
+  py?: number
+  pt?: number
+  pr?: number
+  pb?: number
+  pl?: number
+  margin?: number | string | ContainerGap
+  m?: number
+  mx?: number
+  my?: number
+  mt?: number
+  mr?: number
+  mb?: number
+  ml?: number
+  color?: string
+  radius?: number
+  border?: true | number
+  borderColor?: string
+  /** Web can scroll with 'auto' or 'scroll'; use a ScrollView on Native. */
   overflow?: Overflow
-  style?: Omit<Properties, LayoutStyleKey | keyof Constraint>
+  /** 'max' takes remaining space on the parent flex layout's main axis. */
+  size?: AxisSize
+  noShrink?: boolean
 }
 
-/**
- * 容器组件，提供丰富的布局效果
- * 
- * to honor the `width`, `height`,
- * to shrink to the children,
- * to be as small as possible.
- * 
- * @param props
- */
-export default forwardRef<HTMLDivElement, ContainerProps>(function Container(props, ref) {
-  const {
-    className,
-    constraints = {},
-    color,
+export default forwardRef<HTMLDivElement, ContainerProps>(function Container({
+  alignment,
+  selfAlignment = 'stretch',
+  width,
+  height,
+  constraints,
+  padding,
+  p, px, py, pt, pr, pb, pl,
+  margin,
+  m, mx, my, mt, mr, mb, ml,
+  color,
+  radius,
+  border,
+  borderColor,
+  overflow,
+  size = 'min',
+  noShrink = false,
+  className,
+  children,
+  ...restProps
+}, ref) {
+  const classname = jss({
+    // React Native measures layout dimensions against the border box.
+    boxSizing: 'border-box',
     width,
     height,
-    alignment,
-    margin,
-    padding,
-    children,
-    overflow = 'visible',
-    ...restProps
-  } = props
-
-  const { maxWidth = 'none', maxHeight = 'none', minWidth = 'auto', minHeight = 'auto' } = constraints
-  const direction = useContext(DirectionContext)
-  const isAvailableWidth = width && width !== 'auto'
-  const isAvailableHeight = height && height !== 'auto'
-
-  // 有子组件会收缩，有高宽会收缩
-  const shrinkWrap =
-    children != void 0 ||
-    (direction === 'row' && isAvailableWidth) ||
-    (direction === 'column' && isAvailableHeight)
-
-  let displayStyle: object
-
-  if (alignment) {
-    const flexStyle = {
-      display: shrinkWrap ? (isIe ? '-ms-inline-flex' : 'inline-flex') : 'flex',
-      flexGrow: shrinkWrap ? 0 : 1,
-      flexShrink: isAvailableWidth || isAvailableHeight ? 0 : 1,
+    ...constraints,
+    alignSelf: selfAlignment === 'auto' ? 'auto' : decodeAlignment(selfAlignment),
+    ...(alignment && {
+      display: 'flex' as const,
+      flexDirection: 'column' as const,
+      alignItems: decodeAlignment(alignment),
       justifyContent: decodeAlignment(alignment),
-      // shrinkWrap height
-      alignSelf: shrinkWrap ? 'baseline' : 'auto',
-    }
-
-    displayStyle = flexStyle
-  } else {
-    const blockStyle = {
-      height: shrinkWrap ? 'auto' : '100%'
-    }
-
-    displayStyle = blockStyle
-  }
-
-  const classname = jss(displayStyle, {
-    width,
-    height,
-    margin: decodeGap(margin),
+    }),
+    flexGrow: size === 'max' ? 1 : undefined,
+    flexShrink: noShrink || width !== undefined || height !== undefined ? 0 : 1,
     padding: decodeGap(padding),
-    maxWidth: maxWidth,
-    maxHeight: maxHeight,
-    minWidth: minWidth,
-    minHeight: minHeight,
-    overflow,
-    backgroundColor: color
+    paddingTop: pt ?? py ?? p,
+    paddingRight: pr ?? px ?? p,
+    paddingBottom: pb ?? py ?? p,
+    paddingLeft: pl ?? px ?? p,
+    margin: decodeGap(margin),
+    marginTop: mt ?? my ?? m,
+    marginRight: mr ?? mx ?? m,
+    marginBottom: mb ?? my ?? m,
+    marginLeft: ml ?? mx ?? m,
+    backgroundColor: color,
+    borderRadius: radius,
+    ...(border && { borderWidth: border === true ? 1 : border, borderStyle: 'solid' as const }),
+    borderColor,
+    overflow: overflow ?? (radius === undefined ? 'visible' : 'hidden'),
   })
 
   return (
-    <DirectionContext.Provider value="row">
-      <div ref={ref} className={classnames(classname, className)} debug-label="Container" {...restProps}>
-        {only(children)}
-      </div>
-    </DirectionContext.Provider>
+    <div ref={ref} className={classnames(classname, className)} debug-label="Container" {...restProps}>
+      {children}
+    </div>
   )
 })
 
-function decodeGap(margin?: string | ContainerGap): string | undefined {
-  if (margin == null) return undefined
-  if (typeof margin === 'string') {
-    return margin
-  }
-  const { top = 0, right = 0, bottom = 0, left = 0 } = margin
-  return `${top} ${right} ${bottom} ${left}`
+function decodeGap(gap?: number | string | ContainerGap) {
+  if (typeof gap !== 'object') return gap
+  const { top = 0, right = 0, bottom = 0, left = 0 } = gap
+  return [top, right, bottom, left].map(value => typeof value === 'number' ? `${value}px` : value).join(' ')
 }

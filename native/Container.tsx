@@ -25,15 +25,29 @@ import {
   AxisSize,
   BaseLayoutProps,
   decodeAlignItems,
+  decodeJustifyContent,
 } from './types';
 
+export type ContainerAlignment = 'start' | 'center' | 'end';
+export type ContainerSelfAlignment = Exclude<Alignment, 'between'> | 'auto';
+
+type ConstraintDimension = number | `${number}%`;
+
+export interface Constraint {
+  minWidth?: ConstraintDimension;
+  maxWidth?: ConstraintDimension;
+  minHeight?: ConstraintDimension;
+  maxHeight?: ConstraintDimension;
+}
+
 export interface ContainerProps extends BaseLayoutProps, LayoutDebugProbeProps {
+  /** 子节点在主轴和交叉轴上的对齐方式。 */
+  alignment?: ContainerAlignment;
   /**
    * 容器自身在父布局交叉轴上的对齐方式，对应 React Native 的 alignSelf。
-   * 容器内的内容居中可以使用 Center。
    * @default 'stretch'
    */
-  alignment?: Alignment;
+  selfAlignment?: ContainerSelfAlignment;
   /**
    * 宽度
    */
@@ -42,6 +56,7 @@ export interface ContainerProps extends BaseLayoutProps, LayoutDebugProbeProps {
    * 高度
    */
   height?: DimensionValue;
+  constraints?: Constraint;
   /**
    * 内边距
    */
@@ -106,6 +121,8 @@ export interface ContainerProps extends BaseLayoutProps, LayoutDebugProbeProps {
    * 圆角
    */
   radius?: number;
+  /** 控制内容裁切。Native 滚动由 ScrollView 提供。 */
+  overflow?: 'visible' | 'hidden';
   /**
    * 边框宽度 (Tailwind 风格)
    */
@@ -143,7 +160,7 @@ export interface ContainerProps extends BaseLayoutProps, LayoutDebugProbeProps {
  * @example
  * ```tsx
  * <Container
- *   padding={16}
+ *   p={16}
  *   color="#f0f0f0"
  *   radius={8}
  * >
@@ -158,6 +175,7 @@ export const Container = memo(function Container({
   style,
   width,
   height,
+  constraints,
   p,
   pt,
   pb,
@@ -174,10 +192,12 @@ export const Container = memo(function Container({
   my,
   color,
   radius,
+  overflow = radius === undefined ? undefined : 'hidden',
   border,
   borderColor,
   testID,
-  alignment = 'stretch',
+  alignment,
+  selfAlignment = 'stretch',
   debug = false,
   noShrink = false,
   size = 'min',
@@ -188,11 +208,17 @@ export const Container = memo(function Container({
 
   const containerStyle: ViewStyle = useMemo(
     () => ({
-      alignSelf: decodeAlignItems(alignment),
-      // ...(alignment !== 'stretch' && { flexShrink: 0 }),
+      boxSizing: 'border-box',
+      alignSelf:
+        selfAlignment === 'auto' ? 'auto' : decodeAlignItems(selfAlignment),
+      ...(alignment !== undefined && {
+        alignItems: decodeAlignItems(alignment),
+        justifyContent: decodeJustifyContent(alignment),
+      }),
       ...(size === 'max' && { flexGrow: 1 }),
       ...(width !== undefined && { width, flexShrink: 0 }),
       ...(height !== undefined && { height, flexShrink: 0 }),
+      ...constraints,
       ...(p !== undefined && { padding: p }),
       ...(pt !== undefined && { paddingTop: pt }),
       ...(pb !== undefined && { paddingBottom: pb }),
@@ -208,7 +234,8 @@ export const Container = memo(function Container({
       ...(mx !== undefined && { marginHorizontal: mx }),
       ...(my !== undefined && { marginVertical: my }),
       ...(color !== undefined && { backgroundColor: color }),
-      ...(radius !== undefined && { borderRadius: radius, overflow: 'hidden' }),
+      ...(radius !== undefined && { borderRadius: radius }),
+      ...(overflow !== undefined && { overflow }),
       ...(border && { borderWidth: typeof border === 'number' ? border : 1 }),
       ...(borderColor !== undefined && { borderColor }),
       ...(debug && { position: 'relative' }),
@@ -219,6 +246,7 @@ export const Container = memo(function Container({
       border,
       borderColor,
       color,
+      constraints,
       debug,
       height,
       m,
@@ -229,6 +257,7 @@ export const Container = memo(function Container({
       mx,
       my,
       noShrink,
+      overflow,
       p,
       pb,
       pl,
@@ -237,6 +266,7 @@ export const Container = memo(function Container({
       px,
       py,
       radius,
+      selfAlignment,
       size,
       width,
     ],
